@@ -1,4 +1,16 @@
-body { font-family: Arial, sans-serif; margin: 20px; }
+/* body { font-family: Arial, sans-serif; margin: 20px; }
 header h1 a { text-decoration: none; color: #333; }
 nav a { margin-right: 8px; }
-img { border-radius: 4px; }
+img { border-radius: 4px; } */
+
+body { font-family: "Segoe UI", system-ui, sans-serif; }
+
+.card { border: none; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+.card-hover { transition: transform .15s, box-shadow .15s; }
+.card-hover:hover { transform: translateY(-4px); box-shadow: 0 6px 16px rgba(0,0,0,.15); }
+
+.stat-number { font-size: 2.5rem; font-weight: 700; line-height: 1; }
+
+.table thead { background: #488ff8; color: #fff; }
+.avatar { width: 48px; height: 48px; object-fit: cover; border-radius: 50%; }
+.avatar-lg { width: 120px; height: 120px; object-fit: cover; border-radius: 50%; }

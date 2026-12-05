@@ -3,19 +3,42 @@ from .models import (Especialidade, Medico, Paciente, Relatorio,
                      TipoExame, Equipamento, Exame)
 
 
-class EspecialidadeForm(forms.ModelForm):
+class BootstrapFormMixin:
+    """Aplica as classes do Bootstrap a todos os campos do formulário."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for field in self.fields.values():
+            widget = field.widget
+            if isinstance(widget, forms.CheckboxSelectMultiple):
+                continue
+            if isinstance(widget, forms.CheckboxInput):
+                css = 'form-check-input'
+            elif isinstance(widget, forms.Select):
+                css = 'form-select'
+            elif isinstance(widget, forms.ClearableFileInput):
+                css = 'form-control'
+            else:
+                css = 'form-control'
+            widget.attrs['class'] = f"{widget.attrs.get('class', '')} {css}".strip()
+
+
+class EspecialidadeForm(BootstrapFormMixin, forms.ModelForm):
     class Meta:
         model = Especialidade
         fields = ['nome', 'descricao']
+        widgets = {
+            'descricao': forms.Textarea(attrs={'rows': 3}),
+        }
 
 
-class MedicoForm(forms.ModelForm):
+class MedicoForm(BootstrapFormMixin, forms.ModelForm):
     class Meta:
         model = Medico
         fields = ['nome', 'num_cedula', 'especialidade', 'email', 'telefone', 'foto']
 
 
-class PacienteForm(forms.ModelForm):
+class PacienteForm(BootstrapFormMixin, forms.ModelForm):
     class Meta:
         model = Paciente
         fields = ['nome', 'num_utente', 'data_nascimento', 'sexo', 'telefone', 'morada']
@@ -24,12 +47,14 @@ class PacienteForm(forms.ModelForm):
         }
 
 
-class RelatorioForm(forms.ModelForm):
+class RelatorioForm(BootstrapFormMixin, forms.ModelForm):
     class Meta:
         model = Relatorio
         fields = ['exame', 'medico', 'data', 'texto', 'conclusao']
         widgets = {
             'data': forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'),
+            'texto': forms.Textarea(attrs={'rows': 5}),
+            'conclusao': forms.Textarea(attrs={'rows': 3}),
         }
 
     def __init__(self, *args, **kwargs):
@@ -42,13 +67,16 @@ class RelatorioForm(forms.ModelForm):
         self.fields['exame'].queryset = exames
 
 
-class TipoExameForm(forms.ModelForm):
+class TipoExameForm(BootstrapFormMixin, forms.ModelForm):
     class Meta:
         model = TipoExame
         fields = ['nome', 'descricao', 'duracao_min', 'preco']
+        widgets = {
+            'descricao': forms.Textarea(attrs={'rows': 3}),
+        }
 
 
-class EquipamentoForm(forms.ModelForm):
+class EquipamentoForm(BootstrapFormMixin, forms.ModelForm):
     class Meta:
         model = Equipamento
         fields = ['nome', 'fabricante', 'modelo', 'num_serie', 'data_aquisicao',
@@ -60,13 +88,14 @@ class EquipamentoForm(forms.ModelForm):
         }
 
 
-class ExameForm(forms.ModelForm):
+class ExameForm(BootstrapFormMixin, forms.ModelForm):
     class Meta:
         model = Exame
         fields = ['paciente', 'tipo_exame', 'equipamento', 'data', 'estado',
                   'observacoes', 'imagem']
         widgets = {
             'data': forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'),
+            'observacoes': forms.Textarea(attrs={'rows': 3}),
         }
 
     def clean(self):
@@ -78,3 +107,4 @@ class ExameForm(forms.ModelForm):
             self.add_error('equipamento',
                            f'O equipamento "{equipamento}" não faz exames do tipo "{tipo}".')
         return cleaned_data
+

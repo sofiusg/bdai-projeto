@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}{{ titulo }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h3 mb-0"><i class="bi {{ icone }}"></i> {{ titulo }}</h2>
+    <a href="{{ create_url }}" class="btn btn-success"><i class="bi bi-plus-lg"></i> Novo</a>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-sm-6 col-md-4">
+        <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="{{ placeholder }}">
+    </div>
+    {% for f in filtros %}
+    <div class="col-sm-6 col-md-3">
+        <select name="{{ f.param }}" class="form-select">
+            <option value="">{{ f.rotulo }}</option>
+            {% for o in f.opcoes %}
+                <option value="{{ o.valor }}" {% if o.marcado %}selected{% endif %}>{{ o.texto }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    {% endfor %}
+    <div class="col-auto">
+        <button class="btn btn-primary"><i class="bi bi-search"></i> Pesquisar</button>
+        <a href="{{ list_url }}" class="btn btn-outline-secondary">Limpar</a>
+    </div>
+</form>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    {% for c in cabecalhos %}<th>{{ c }}</th>{% endfor %}
+                    <th class="text-end">Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for linha in linhas %}
+                <tr>
+                    {% for celula in linha.celulas %}
+                        <td>
+                            {% if forloop.first %}<a href="{{ linha.detail_url }}">{{ celula }}</a>
+                            {% else %}{{ celula }}{% endif %}
+                        </td>
+                    {% endfor %}
+                    <td class="text-end">
+                        <a href="{{ linha.detail_url }}" class="btn btn-sm btn-info text-white"><i class="bi bi-eye"></i></a>
+                        <a href="{{ linha.update_url }}" class="btn btn-sm btn-warning"><i class="bi bi-pencil"></i></a>
+                        <a href="{{ linha.delete_url }}" class="btn btn-sm btn-danger"><i class="bi bi-trash"></i></a>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="{{ cabecalhos|length|add:1 }}" class="text-center text-muted py-4">Sem resultados.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

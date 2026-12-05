@@ -1,8 +1,5 @@
 from django.db import models
 
-
-# ===================== Pessoa A =====================
-
 class Especialidade(models.Model):
     nome = models.CharField(max_length=100)
     descricao = models.TextField(blank=True)
@@ -33,6 +30,7 @@ class Medico(models.Model):
 
 
 class Paciente(models.Model):
+    
     SEXO_CHOICES = [('F', 'Feminino'), ('M', 'Masculino'), ('O', 'Outro')]
 
     nome = models.CharField(max_length=120)
@@ -47,9 +45,6 @@ class Paciente(models.Model):
 
     def __str__(self):
         return self.nome
-
-
-# ===================== Pessoa B =====================
 
 class TipoExame(models.Model):
     nome = models.CharField(max_length=100)
@@ -108,8 +103,6 @@ class Exame(models.Model):
     def __str__(self):
         return f"{self.tipo_exame} - {self.paciente} ({self.data})"
 
-
-# ===================== Pessoa A =====================
 
 class Relatorio(models.Model):
     data = models.DateField()

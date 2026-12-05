@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}{{ titulo }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <a href="{{ list_url }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> Voltar</a>
+    <div class="d-flex gap-2">
+        <a href="{{ edit_url }}" class="btn btn-warning btn-sm"><i class="bi bi-pencil"></i> Editar</a>
+        <a href="{{ delete_url }}" class="btn btn-danger btn-sm"><i class="bi bi-trash"></i> Remover</a>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body p-4">
+
+        {# Cabeçalho: ícone, título e badge #}
+        <div class="d-flex align-items-center gap-3 mb-4 flex-wrap">
+            <i class="bi {{ icone }} display-5 text-primary"></i>
+            <div>
+                <h2 class="h3 mb-1">{{ titulo }}</h2>
+                {% if badge %}<span class="badge bg-{{ badge.cor }} fs-6">{{ badge.texto }}</span>{% endif %}
+            </div>
+        </div>
+
+        <div class="row g-4">
+            {# Dados à esquerda #}
+            <div class="col-lg">
+                <dl class="row mb-0">
+                    {% for c in campos %}
+                        <dt class="col-sm-4 text-muted">{{ c.rotulo }}</dt>
+                        <dd class="col-sm-8">
+                            {% if c.url %}<a href="{{ c.url }}">{{ c.valor }}</a>{% else %}{{ c.valor|linebreaksbr }}{% endif %}
+                        </dd>
+                    {% endfor %}
+                </dl>
+            </div>
+
+            {# Foto à direita #}
+            {% if imagem and imagem.url %}
+            <div class="col-lg-5 col-xl-4 order-first order-lg-last">
+                <a href="{{ imagem.url }}" target="_blank">
+                    <img src="{{ imagem.url }}" alt="{{ titulo }}"
+                         class="w-100 rounded border bg-light"
+                         style="max-height: 360px; object-fit: contain;">
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% for r in relacionados %}
+<div class="card mb-4">
+    <div class="card-header bg-white fw-semibold">
+        {{ r.titulo }} <span class="badge bg-primary rounded-pill">{{ r.itens|length }}</span>
+    </div>
+    {% if r.itens %}
+    <ul class="list-group list-group-flush">
+        {% for i in r.itens %}
+            <li class="list-group-item"><a href="{{ i.url }}" class="text-decoration-none">{{ i.texto }}</a></li>
+        {% endfor %}
+    </ul>
+    {% else %}
+        <div class="card-body text-muted">Sem registos.</div>
+    {% endif %}
+</div>
+{% endfor %}
+
+{% block extra %}{% endblock %}
+{% endblock %}

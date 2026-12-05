@@ -1,20 +1,25 @@
+
+
 {% extends "base.html" %}
 {% block title %}Início - Clínica{% endblock %}
 {% block content %}
-<h2>Bem-vindo à Clínica de Imagiologia</h2>
-<table border="1" cellpadding="6">
-    <tr><th>Entidade</th><th>Nº de registos</th></tr>
-    {% for nome, total, url_name in contagens %}
-    <tr>
-        <td>
-            {% if url_name %}
-                <a href="{% url url_name %}">{{ nome }}</a>
-            {% else %}
-                {{ nome }}
-            {% endif %}
-        </td>
-        <td>{{ total }}</td>
-    </tr>
+<div class="text-center mb-5">
+    <h1 class="display-6 fw-bold">Bem-vindo à Clínica de Imagiologia</h1>
+    <p class="text-muted">Gestão de pacientes, médicos, exames, equipamentos e relatórios</p>
+</div>
+
+<div class="row g-4">
+    {% for nome, total, url_name, icone in contagens %}
+    <div class="col-6 col-md-4 col-lg-3">
+        <a href="{% url url_name %}" class="text-decoration-none">
+            <div class="card card-hover h-100 text-center p-4">
+                <i class="bi {{ icone }} fs-1 text-primary"></i>
+                <div class="stat-number text-dark mt-2">{{ total }}</div>
+                <div class="text-muted">{{ nome }}</div>
+            </div>
+        </a>
+    </div>
     {% endfor %}
-</table>
+</div>
 {% endblock %}
+

@@ -5,30 +5,53 @@
     <meta charset="utf-8">
     <title>{% block title %}Clínica de Imagiologia{% endblock %}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link rel="stylesheet" href="{% static 'css/styles.css' %}">
 </head>
-<body>
-<header>
-    <h1><a href="{% url 'home' %}">Clínica de Imagiologia</a></h1>
-    <nav>
-        <a href="{% url 'home' %}">Início</a> |
-        <a href="{% url 'especialidade_list' %}">Especialidades</a> |
-        <a href="{% url 'medico_list' %}">Médicos</a> |
-        <a href="{% url 'paciente_list' %}">Pacientes</a> |
-        <a href="{% url 'relatorio_list' %}">Relatórios</a> |
-        <a href="{% url 'exame_list' %}">Exames</a> |
-        <a href="{% url 'tipoexame_list' %}">Tipos de exame</a> |
-        <a href="{% url 'equipamento_list' %}">Equipamentos</a> |
-        <a href="/admin/">Admin</a>
-    </nav>
-    <hr>
-</header>
-<main>
+<body class="d-flex flex-column min-vh-100 bg-light">
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="{% url 'home' %}">
+            <i class="bi bi-heart-pulse"></i> Clínica de Imagiologia
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="menu">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item"><a class="nav-link" href="{% url 'home' %}">Início</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'paciente_list' %}">Pacientes</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'medico_list' %}">Médicos</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'especialidade_list' %}">Especialidades</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'exame_list' %}">Exames</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'relatorio_list' %}">Relatórios</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'tipoexame_list' %}">Tipos de exame</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'equipamento_list' %}">Equipamentos</a></li>
+                <li class="nav-item"><a class="nav-link" href="/admin/"><i class="bi bi-gear"></i> Admin</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<main class="container my-4 flex-grow-1">
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
     {% block content %}{% endblock %}
 </main>
-<footer>
-    <hr>
-    <p>Projeto de Bases de Dados — Clínica de Imagiologia</p>
+
+<footer class="text-center text-muted py-3 border-top bg-white">
+    <small>Projeto de Bases de Dados e Análise de Informação - Clínica de Imagiologia</small>
 </footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
