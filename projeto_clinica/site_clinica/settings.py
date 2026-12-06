@@ -18,6 +18,9 @@ MESSAGE_TAGS = {messages.ERROR: 'danger'}
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+LOGIN_URL = "login"
+LOGIN_REDIRECT_URL = "redirecionar"   # decide para onde vai cada tipo de utilizador
+LOGOUT_REDIRECT_URL = "inicio"
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/4.2/howto/deployment/checklist/

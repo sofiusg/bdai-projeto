@@ -11,18 +11,22 @@ Convenção de nomes de URL (definida no urls.py), para cada <prefixo>:
     <prefixo>_edit, <prefixo>_delete
 """
 from datetime import date
-
+from django.utils import timezone
 from django.db.models import ProtectedError, Q
 from django.template import Variable, VariableDoesNotExist
-from django.urls import reverse
-from django.views.generic import (CreateView, DeleteView, DetailView, ListView,
-                                  TemplateView, UpdateView)
+from django.urls import reverse, reverse_lazy
+from django.views.generic import (CreateView, DeleteView, DetailView, ListView, TemplateView, UpdateView, FormView)
+from django.contrib import messages
+from django.contrib.auth import login
+from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+from .forms import (EquipamentoForm, EspecialidadeForm, ExameForm, MedicoForm, PacienteForm, RelatorioForm, TipoExameForm, RegistoForm, PerfilForm)
+from .models import (Equipamento, Especialidade, Exame, Medico, Paciente, Relatorio, TipoExame)
 
-from .forms import (EquipamentoForm, EspecialidadeForm, ExameForm, MedicoForm,
-                    PacienteForm, RelatorioForm, TipoExameForm)
-from .models import (Equipamento, Especialidade, Exame, Medico, Paciente,
-                     Relatorio, TipoExame)
 
+class StaffRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
+    """Só utilizadores com 'staff status' (receção, médicos) entram na gestão."""
+    def test_func(self):
+        return self.request.user.is_staff
 
 # =============================================================================
 # 1. CONFIGURAÇÃO DAS ENTIDADES
@@ -41,17 +45,32 @@ ENTIDADES = [
 ]
 
 
-class HomeView(TemplateView):
-    """Página inicial: um cartão por entidade com o nº de registos."""
+class HomeView(StaffRequiredMixin, TemplateView):
+    """Painel da gestão: o que há para fazer hoje e atalhos para cada entidade."""
     template_name = "home.html"
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        # (nome, total, nome da URL da lista, ícone)
-        context["contagens"] = [
-            (nome, modelo.objects.count(), f"{prefixo}_list", icone)
-            for nome, modelo, prefixo, icone in ENTIDADES
-        ]
+        hoje = timezone.localdate()
+
+        exames = Exame.objects.select_related("paciente", "tipo_exame", "equipamento")
+        agendados = exames.filter(estado="agendado", data__gte=hoje)
+        sem_relatorio = exames.filter(estado="realizado", relatorio__isnull=True)
+
+        context.update({
+            # indicadores
+            "exames_hoje": exames.filter(data=hoje).count(),
+            "agendados": agendados.count(),
+            "total_sem_relatorio": sem_relatorio.count(),
+            # listas curtas
+            "proximos": agendados.order_by("data")[:5],
+            "sem_relatorio": sem_relatorio.order_by("data")[:5],
+            # (nome, total, nome da URL da lista, ícone)
+            "contagens": [
+                (nome, modelo.objects.count(), f"{prefixo}_list", icone)
+                for nome, modelo, prefixo, icone in ENTIDADES
+            ],
+        })
         return context
 
 
@@ -84,7 +103,7 @@ class ResolverValorMixin:
         return valor
 
 
-class ListaGenericaMixin(ResolverValorMixin):
+class ListaGenericaMixin(StaffRequiredMixin, ResolverValorMixin):
     """
     Mostra uma lista com pesquisa, filtros e botões de ação, usando sempre
     o template "lista_generica.html". Cada entidade só define a configuração.
@@ -179,7 +198,7 @@ class ListaGenericaMixin(ResolverValorMixin):
         return context
 
 
-class DetalheGenericoMixin(ResolverValorMixin):
+class DetalheGenericoMixin(StaffRequiredMixin, ResolverValorMixin):
     """
     Mostra o detalhe de um registo com o template "detalhe_generico.html".
 
@@ -259,7 +278,7 @@ class DetalheGenericoMixin(ResolverValorMixin):
         return context
 
 
-class FormularioMixin:
+class FormularioMixin(StaffRequiredMixin):
     """
     Base dos formulários de criar/editar, com o template "form_generico.html".
     O destino após guardar e o botão "Cancelar" apontam para a lista da entidade.
@@ -296,7 +315,7 @@ class ValoresIniciaisGETMixin:
         return initial
 
 
-class ProtegidoDeleteView(DeleteView):
+class ProtegidoDeleteView(StaffRequiredMixin, DeleteView):
     """
     Pede confirmação antes de apagar. Se o registo estiver protegido por
     outros registos (on_delete=PROTECT), mostra quais em vez de dar erro.
@@ -689,3 +708,31 @@ class ExameUpdateView(ExameFormMixin, UpdateView):
 class ExameDeleteView(ProtegidoDeleteView):
     model = Exame
     url_prefix = "exame"
+
+# --------------------------------- Site público -------------------------------------
+
+class ProfissionalDetalheView(DetailView):
+    """Página pública de um profissional (sem cédula, email ou telefone)."""
+    model = Medico
+    template_name = "publico/profissional_detail.html"
+    context_object_name = "medico"
+
+
+class ServicoDetalheView(DetailView):
+    """Página pública de um serviço (tipo de exame)."""
+    model = TipoExame
+    template_name = "publico/servico_detail.html"
+    context_object_name = "servico"
+
+
+class RegistoView(FormView):
+    """Criação de conta de paciente; no fim, a pessoa fica logo autenticada."""
+    template_name = "publico/registo.html"
+    form_class = RegistoForm
+    success_url = reverse_lazy("area_pessoal")
+
+    def form_valid(self, form):
+        user = form.save()
+        login(self.request, user)
+        messages.success(self.request, "Conta criada com sucesso. Bem-vindo!")
+        return super().form_valid(form)

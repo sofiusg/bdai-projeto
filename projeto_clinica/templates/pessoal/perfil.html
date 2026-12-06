@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}O meu perfil{% endblock %}
+{% block content %}
+<div class="container py-4">
+
+    {# Separadores da área pessoal #}
+    <ul class="nav nav-pills mb-4">
+        <li class="nav-item"><a class="nav-link" href="{% url 'area_pessoal' %}"><i class="bi bi-clipboard2-pulse"></i> Os meus exames</a></li>
+        <li class="nav-item"><a class="nav-link active" href="{% url 'area_perfil' %}"><i class="bi bi-person"></i> O meu perfil</a></li>
+    </ul>
+
+    <div class="row g-4">
+        {# Dados que só a clínica pode alterar #}
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <h2 class="h5 mb-3">Identificação</h2>
+                    <dl class="mb-0">
+                        <dt class="text-muted">Nome</dt>
+                        <dd>{{ object.nome }}</dd>
+                        <dt class="text-muted">Nº de utente</dt>
+                        <dd class="mb-0">{{ object.num_utente }}</dd>
+                    </dl>
+                    <p class="small text-muted mt-3 mb-0">
+                        Para alterar o nome ou o nº de utente, contacte a receção.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        {# Dados que o paciente pode editar #}
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <h2 class="h5 mb-3">Os meus dados</h2>
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        {% for error in form.non_field_errors %}
+                            <div class="alert alert-danger">{{ error }}</div>
+                        {% endfor %}
+                        {% for field in form %}
+                            <div class="mb-3">
+                                <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                {{ field }}
+                                {% for error in field.errors %}
+                                    <div class="text-danger small">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endfor %}
+                        <button class="btn btn-primary"><i class="bi bi-check-lg"></i> Guardar alterações</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

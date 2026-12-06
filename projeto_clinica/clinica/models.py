@@ -1,4 +1,5 @@
 from django.db import models
+from django.conf import settings
 
 class Especialidade(models.Model):
     nome = models.CharField(max_length=100)
@@ -30,6 +31,9 @@ class Medico(models.Model):
 
 
 class Paciente(models.Model):
+
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, null=True, blank=True,
+                                on_delete=models.SET_NULL, related_name="paciente")
     
     SEXO_CHOICES = [('F', 'Feminino'), ('M', 'Masculino'), ('O', 'Outro')]
 

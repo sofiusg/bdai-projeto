@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}{{ medico.nome }}{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <a href="{% url 'inicio' %}#profissionais" class="btn btn-outline-secondary btn-sm mb-3">
+        <i class="bi bi-arrow-left"></i> Voltar
+    </a>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+            <div class="row g-4 align-items-center">
+                <div class="col-md-4 text-center">
+                    {% if medico.foto %}
+                        <img src="{{ medico.foto.url }}" alt="{{ medico.nome }}"
+                             class="img-fluid rounded" style="max-height: 320px; object-fit: cover;">
+                    {% else %}
+                        <i class="bi bi-person-circle text-secondary" style="font-size: 8rem;"></i>
+                    {% endif %}
+                </div>
+                <div class="col-md-8">
+                    <h1 class="h2 mb-1">{{ medico.nome }}</h1>
+                    <span class="badge text-bg-primary fs-6 mb-3">{{ medico.especialidade.nome }}</span>
+
+                    {% if medico.especialidade.descricao %}
+                        <h2 class="h6 text-muted">Sobre a especialidade</h2>
+                        <p>{{ medico.especialidade.descricao|linebreaksbr }}</p>
+                    {% endif %}
+
+                    <a href="{% url 'area_marcar' %}" class="btn btn-primary">
+                        <i class="bi bi-calendar-plus"></i> Marcar exame
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

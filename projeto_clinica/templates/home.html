@@ -1,25 +1,128 @@
-
-
 {% extends "base.html" %}
-{% block title %}Início - Clínica{% endblock %}
+{% block title %}Painel - Clínica{% endblock %}
 {% block content %}
-<div class="text-center mb-5">
-    <h1 class="display-6 fw-bold">Bem-vindo à Clínica de Imagiologia</h1>
-    <p class="text-muted">Gestão de pacientes, médicos, exames, equipamentos e relatórios</p>
+
+{# ---------- Cabeçalho: saudação e atalhos ---------- #}
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Olá, {{ user.get_full_name|default:user.username }}</h1>
+        <div class="text-muted">{% now "j \d\e F \d\e Y" %}</div>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'paciente_create' %}" class="btn btn-primary"><i class="bi bi-person-plus"></i> Novo paciente</a>
+        <a href="{% url 'exame_create' %}" class="btn btn-success"><i class="bi bi-calendar-plus"></i> Novo exame</a>
+        <a href="{% url 'relatorio_create' %}" class="btn btn-outline-primary"><i class="bi bi-file-earmark-plus"></i> Novo relatório</a>
+    </div>
 </div>
 
-<div class="row g-4">
+{# ---------- Indicadores ---------- #}
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card h-100 border-start border-primary border-4">
+            <div class="card-body d-flex align-items-center gap-3">
+                <i class="bi bi-calendar-day fs-1 text-primary"></i>
+                <div>
+                    <div class="stat-number">{{ exames_hoje }}</div>
+                    <div class="text-muted">Exames hoje</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 border-start border-warning border-4">
+            <div class="card-body d-flex align-items-center gap-3">
+                <i class="bi bi-hourglass-split fs-1 text-warning"></i>
+                <div>
+                    <div class="stat-number">{{ agendados }}</div>
+                    <div class="text-muted">Exames agendados</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 border-start border-danger border-4">
+            <div class="card-body d-flex align-items-center gap-3">
+                <i class="bi bi-file-earmark-medical fs-1 text-danger"></i>
+                <div>
+                    <div class="stat-number">{{ total_sem_relatorio }}</div>
+                    <div class="text-muted">Relatórios por escrever</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{# ---------- O que há para fazer ---------- #}
+<div class="row g-4 mb-5">
+    <div class="col-lg-7">
+        <div class="card h-100">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <span class="fw-semibold"><i class="bi bi-calendar-event"></i> Próximos exames</span>
+                <a href="{% url 'exame_list' %}" class="small text-decoration-none">Ver todos</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead><tr><th>Data</th><th>Paciente</th><th>Exame</th><th>Equipamento</th></tr></thead>
+                    <tbody>
+                    {% for e in proximos %}
+                        <tr>
+                            <td>{{ e.data|date:"d/m/Y" }}</td>
+                            <td><a href="{% url 'paciente_detail' e.paciente.pk %}" class="text-decoration-none">{{ e.paciente.nome }}</a></td>
+                            <td><a href="{% url 'exame_detail' e.pk %}" class="text-decoration-none">{{ e.tipo_exame.nome }}</a></td>
+                            <td class="text-muted">{{ e.equipamento.nome }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="4" class="text-center text-muted py-4">Sem exames agendados.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card h-100">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <span class="fw-semibold"><i class="bi bi-file-earmark-medical"></i> Relatórios por escrever</span>
+                <a href="{% url 'relatorio_list' %}" class="small text-decoration-none">Ver relatórios</a>
+            </div>
+            <ul class="list-group list-group-flush">
+                {% for e in sem_relatorio %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center gap-2">
+                        <div>
+                            <div class="fw-semibold">{{ e.paciente.nome }}</div>
+                            <div class="small text-muted">{{ e.tipo_exame.nome }} · {{ e.data|date:"d/m/Y" }}</div>
+                        </div>
+                        <a href="{% url 'relatorio_create' %}?exame={{ e.pk }}" class="btn btn-sm btn-outline-primary text-nowrap">
+                            <i class="bi bi-pencil-square"></i> Escrever
+                        </a>
+                    </li>
+                {% empty %}
+                    <li class="list-group-item text-center text-muted py-4">Tudo em dia. <i class="bi bi-check-circle text-success"></i></li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+
+{# ---------- Gerir (acesso a cada entidade) ---------- #}
+<h2 class="h5 mb-3">Gerir</h2>
+<div class="row g-3">
     {% for nome, total, url_name, icone in contagens %}
     <div class="col-6 col-md-4 col-lg-3">
         <a href="{% url url_name %}" class="text-decoration-none">
-            <div class="card card-hover h-100 text-center p-4">
-                <i class="bi {{ icone }} fs-1 text-primary"></i>
-                <div class="stat-number text-dark mt-2">{{ total }}</div>
-                <div class="text-muted">{{ nome }}</div>
+            <div class="card card-hover h-100">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <i class="bi {{ icone }} fs-2 text-primary"></i>
+                    <div>
+                        <div class="fw-semibold text-dark">{{ nome }}</div>
+                        <div class="small text-muted">{{ total }} registo{{ total|pluralize }}</div>
+                    </div>
+                </div>
             </div>
         </a>
     </div>
     {% endfor %}
 </div>
-{% endblock %}
 
+{% endblock %}
