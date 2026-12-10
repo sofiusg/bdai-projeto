@@ -6,9 +6,7 @@
         <div class="col-md-6 col-lg-4">
             <div class="card border-0 shadow-sm"><div class="card-body p-4">
                 <h1 class="h4 mb-4 text-center"><i class="bi bi-person-circle"></i> Entrar</h1>
-                <p class="text-center text-muted small mt-3 mb-0">
-                    Ainda não tem conta? <a href="{% url 'registo' %}">Criar conta</a>
-                </p>
+                
                 <form method="post">
                     {% csrf_token %}
                     <input type="hidden" name="next" value="{{ next }}">
@@ -21,6 +19,9 @@
                     {% endfor %}
                     <button class="btn btn-primary w-100">Entrar</button>
                 </form>
+                <p class="text-center text-muted small mt-3 mb-0">
+                    Ainda não tem conta? <a href="{% url 'registo' %}">Criar conta</a>
+                </p>
             </div></div>
         </div>
     </div>

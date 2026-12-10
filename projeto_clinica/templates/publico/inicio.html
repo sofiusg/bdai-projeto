@@ -10,27 +10,20 @@
     </div>
 </section>
 
-{# ---------- Serviços ---------- #}
 <section id="servicos" class="container py-5">
-    <h2 class="mb-4">Serviços</h2>
+    <div class="d-flex justify-content-between align-items-end mb-4">
+        <h2 class="mb-0">
+            <a href="{% url 'servico_lista' %}" class="link-dark link-underline-opacity-0 link-underline-opacity-100-hover">
+                Serviços <i class="bi bi-arrow-right-short"></i>
+            </a>
+        </h2>
+        {% if total_servicos > servicos|length %}
+            <a href="{% url 'servico_lista' %}" class="text-decoration-none">Ver todos ({{ total_servicos }})</a>
+        {% endif %}
+    </div>
     <div class="row g-4">
         {% for s in servicos %}
-        <div class="col-md-6 col-lg-4">
-            <div class="card card-link h-100 border-0 shadow-sm">
-                <div class="card-body">
-                    <h3 class="h5">
-                        <a href="{% url 'servico_detail' s.pk %}" class="stretched-link text-decoration-none text-dark">
-                            <i class="bi bi-clipboard2-pulse text-primary"></i> {{ s.nome }}
-                        </a>
-                    </h3>
-                    <p class="text-muted mb-0">{{ s.descricao|default:""|truncatechars:110 }}</p>
-                </div>
-                <div class="card-footer bg-white d-flex justify-content-between small text-muted">
-                    <span><i class="bi bi-clock"></i> {{ s.duracao_min|default:"—" }} min</span>
-                    <span>{{ s.preco|default:"—" }} €</span>
-                </div>
-            </div>
-        </div>
+        <div class="col-md-6 col-lg-4">{% include "publico/_cartao_servico.html" with s=s %}</div>
         {% empty %}
             <p class="text-muted">Brevemente.</p>
         {% endfor %}
@@ -38,28 +31,23 @@
 </section>
 
 {# ---------- Profissionais ---------- #}
-<section id="profissionais" class="bg-light py-5">
-    <div class="container">
-        <h2 class="mb-4">Profissionais</h2>
-        <div class="row g-4">
-            {% for m in medicos %}
-            <div class="col-sm-6 col-lg-3">
-                <div class="card card-link h-100 text-center p-3 border-0 shadow-sm">
-                    {% if m.foto %}
-                        <img src="{{ m.foto.url }}" class="rounded-circle mx-auto mb-3" style="width:110px;height:110px;object-fit:cover;" alt="">
-                    {% else %}
-                        <i class="bi bi-person-circle display-3 text-secondary"></i>
-                    {% endif %}
-                    <h3 class="h6 mb-1">
-                        <a href="{% url 'profissional_detail' m.pk %}" class="stretched-link text-decoration-none text-dark">{{ m.nome }}</a>
-                    </h3>
-                    <div class="text-muted small">{{ m.especialidade }}</div>
-                </div>
-            </div>
-            {% empty %}
-                <p class="text-muted">Brevemente.</p>
-            {% endfor %}
-        </div>
+<section id="profissionais" class="container pb-5">
+    <div class="d-flex justify-content-between align-items-end mb-4">
+        <h2 class="mb-0">
+            <a href="{% url 'profissional_lista' %}" class="link-dark link-underline-opacity-0 link-underline-opacity-100-hover">
+                Profissionais <i class="bi bi-arrow-right-short"></i>
+            </a>
+        </h2>
+        {% if total_profissionais > medicos|length %}
+            <a href="{% url 'profissional_lista' %}" class="text-decoration-none">Ver todos ({{ total_profissionais }})</a>
+        {% endif %}
+    </div>
+    <div class="row g-4">
+        {% for m in medicos %}
+        <div class="col-sm-6 col-lg-3">{% include "publico/_cartao_profissional.html" with m=m %}</div>
+        {% empty %}
+            <p class="text-muted">Brevemente.</p>
+        {% endfor %}
     </div>
 </section>
 
@@ -72,5 +60,63 @@
         A Clínica encontra-se aberta de segunda a sexta das 8h30 a 17h30.
     </p>
 </section>
+
+{# ---------- Contagens ---------- #}
+<div class="container mt-3">
+    <div class="row g-3">
+        {# Nº de serviços #}
+        <div class="col-md-3">
+            <a href="{% url 'servico_lista' %}" class="text-decoration-none">
+                <div class="card card-link h-100 border-0 shadow-sm">
+                    <div class="card-body d-flex align-items-center gap-3">
+                        <i class="bi bi-clipboard2-pulse fs-1 text-primary"></i>
+                        <div>
+                            <div class="fs-2 fw-bold text-dark lh-1">{{ total_servicos }}</div>
+                            <div class="text-muted">Serviços</div>
+                        </div>
+                    </div>
+                </div>
+            </a>
+        </div>
+        {# Nº de profissionais #}
+        <div class="col-md-3">
+            <a href="{% url 'profissional_lista' %}" class="text-decoration-none">
+                <div class="card card-link h-100 border-0 shadow-sm">
+                    <div class="card-body d-flex align-items-center gap-3">
+                        <i class="bi bi-person-badge fs-1 text-primary"></i>
+                        <div>
+                            <div class="fs-2 fw-bold text-dark lh-1">{{ total_profissionais }}</div>
+                            <div class="text-muted">Profissionais</div>
+                        </div>
+                    </div>
+                </div>
+            </a>
+        </div>
+        {# Nº de exames realizados #}
+        <div class="col-md-3">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <i class="bi-clipboard2-check fs-1 text-primary"></i>
+                    <div>
+                        <div class="fs-2 fw-bold text-dark lh-1">{{ total_exames }}</div>
+                        <div class="text-muted">Exames realizados</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {# Nº de utentes #}
+        <div class="col-md-3">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <i class="bi bi-people fs-1 text-primary"></i>
+                    <div>
+                        <div class="fs-2 fw-bold text-dark lh-1">{{ total_utentes }}</div>
+                        <div class="text-muted">Utentes</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 
 {% endblock %}

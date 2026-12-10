@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Profissionais{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <a href="{% url 'inicio' %}#profissionais" class="btn btn-outline-secondary btn-sm mb-3">
+        <i class="bi bi-arrow-left"></i> Voltar
+    </a>
+
+    <div class="d-flex justify-content-between align-items-end flex-wrap gap-3 mb-4">
+        <div>
+            <h1 class="h2 mb-1"><i class="bi bi-person-badge text-primary"></i> Profissionais</h1>
+            <div class="text-muted">{{ medicos|length }} profission{{ medicos|length|pluralize:"al,ais" }}</div>
+        </div>
+        <form method="get" class="d-flex gap-2">
+            <input type="text" name="q" value="{{ request.GET.q }}" class="form-control" placeholder="Nome ou especialidade...">
+            <button class="btn btn-primary"><i class="bi bi-search"></i></button>
+            {% if request.GET.q %}<a href="{% url 'profissional_lista' %}" class="btn btn-outline-secondary">Limpar</a>{% endif %}
+        </form>
+    </div>
+
+    <div class="row g-4">
+        {% for m in medicos %}
+        <div class="col-sm-6 col-lg-3">{% include "publico/_cartao_profissional.html" with m=m %}</div>
+        {% empty %}
+            <p class="text-muted">Nenhum profissional encontrado.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,12 @@
+{# Cartão de um profissional. Uso: {% include "publico/_cartao_profissional.html" with m=medico %} #}
+<div class="card card-link h-100 text-center p-3 border-0 shadow-sm">
+    {% if m.foto %}
+        <img src="{{ m.foto.url }}" class="rounded-circle mx-auto mb-3" style="width:110px;height:110px;object-fit:cover;" alt="">
+    {% else %}
+        <i class="bi bi-person-circle display-3 text-secondary"></i>
+    {% endif %}
+    <h3 class="h6 mb-1">
+        <a href="{% url 'profissional_detail' m.pk %}" class="stretched-link text-decoration-none text-dark">{{ m.nome }}</a>
+    </h3>
+    <div class="text-muted small">{{ m.especialidade }}</div>
+</div>

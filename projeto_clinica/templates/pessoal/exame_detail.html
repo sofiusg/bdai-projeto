@@ -4,11 +4,11 @@
 <div class="container py-4">
     <a href="{% url 'area_pessoal' %}" class="btn btn-outline-secondary btn-sm mb-3"><i class="bi bi-arrow-left"></i> Voltar</a>
     <div class="card border-0 shadow-sm mb-4"><div class="card-body p-4">
-        <h1 class="h4">{{ exame.tipo_exame.nome }} — {{ exame.data|date:"d/m/Y" }}</h1>
+        <h1 class="h4">{{ exame.tipo_exame.nome }} ({{ exame.data|date:"d/m/Y" }})</h1>
         <span class="badge text-bg-primary mb-3">{{ exame.get_estado_display }}</span>
         <dl class="row mb-0">
             <dt class="col-sm-3 text-muted">Equipamento</dt><dd class="col-sm-9">{{ exame.equipamento.nome }}</dd>
-            <dt class="col-sm-3 text-muted">Observações</dt><dd class="col-sm-9">{{ exame.observacoes|default:"—"|linebreaksbr }}</dd>
+            <dt class="col-sm-3 text-muted">Observações</dt><dd class="col-sm-9">{{ exame.observacoes|default:"-"|linebreaksbr }}</dd>
         </dl>
     </div></div>
 

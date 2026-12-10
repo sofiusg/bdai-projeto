@@ -2,6 +2,7 @@
 {% block title %}{{ titulo }}{% endblock %}
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-3">
+    <a href="{% url 'area_staff' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> Voltar</a>
     <h2 class="h3 mb-0"><i class="bi {{ icone }}"></i> {{ titulo }}</h2>
     <a href="{{ create_url }}" class="btn btn-success"><i class="bi bi-plus-lg"></i> Novo</a>
 </div>
@@ -32,7 +33,7 @@
             <thead>
                 <tr>
                     {% for c in cabecalhos %}<th>{{ c }}</th>{% endfor %}
-                    <th class="text-end">Ações</th>
+                    <th class="text-end text-nowrap" style="width: 1%;">Ações</th>
                 </tr>
             </thead>
             <tbody>
@@ -44,10 +45,12 @@
                             {% else %}{{ celula }}{% endif %}
                         </td>
                     {% endfor %}
-                    <td class="text-end">
-                        <a href="{{ linha.detail_url }}" class="btn btn-sm btn-info text-white"><i class="bi bi-eye"></i></a>
-                        <a href="{{ linha.update_url }}" class="btn btn-sm btn-warning"><i class="bi bi-pencil"></i></a>
-                        <a href="{{ linha.delete_url }}" class="btn btn-sm btn-danger"><i class="bi bi-trash"></i></a>
+                    <td class="text-nowrap" style="width: 1%;">
+                        <div class="d-flex justify-content-end gap-1 flex-nowrap">
+                            <a href="{{ linha.detail_url }}" class="btn btn-sm btn-info text-white" title="Ver"><i class="bi bi-eye"></i></a>
+                            <a href="{{ linha.update_url }}" class="btn btn-sm btn-warning" title="Editar"><i class="bi bi-pencil"></i></a>
+                            <a href="{{ linha.delete_url }}" class="btn btn-sm btn-danger" title="Remover"><i class="bi bi-trash"></i></a>
+                        </div>
                     </td>
                 </tr>
             {% empty %}

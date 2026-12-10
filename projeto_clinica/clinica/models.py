@@ -18,8 +18,7 @@ class Medico(models.Model):
     email = models.EmailField(blank=True)
     telefone = models.CharField(max_length=20, blank=True)
     foto = models.ImageField(upload_to='medicos/', blank=True, null=True)
-    especialidade = models.ForeignKey(
-        Especialidade, on_delete=models.PROTECT, related_name='medicos')
+    especialidade = models.ForeignKey(Especialidade, on_delete=models.PROTECT, related_name='medicos')
 
     class Meta:
         ordering = ['nome']
@@ -73,14 +72,13 @@ class Equipamento(models.Model):
     data_aquisicao = models.DateField(null=True, blank=True)
     sala = models.CharField(max_length=50, blank=True)
     foto = models.ImageField(upload_to='equipamentos/', blank=True, null=True)
-    tipos_exame = models.ManyToManyField(
-        TipoExame, related_name='equipamentos', blank=True)
+    tipos_exame = models.ManyToManyField(TipoExame, related_name='equipamentos', blank=True)
 
     class Meta:
         ordering = ['nome']
 
     def __str__(self):
-        return f"{self.nome} ({self.sala})" if self.sala else self.nome
+        return f"{self.nome}"
 
 
 class Exame(models.Model):
@@ -94,12 +92,9 @@ class Exame(models.Model):
     estado = models.CharField(max_length=10, choices=ESTADO_CHOICES, default='agendado')
     observacoes = models.TextField(blank=True)
     imagem = models.ImageField(upload_to='exames/', blank=True, null=True)
-    paciente = models.ForeignKey(
-        Paciente, on_delete=models.PROTECT, related_name='exames')
-    tipo_exame = models.ForeignKey(
-        TipoExame, on_delete=models.PROTECT, related_name='exames')
-    equipamento = models.ForeignKey(
-        Equipamento, on_delete=models.PROTECT, related_name='exames')
+    paciente = models.ForeignKey(Paciente, on_delete=models.PROTECT, related_name='exames')
+    tipo_exame = models.ForeignKey(TipoExame, on_delete=models.PROTECT, related_name='exames')
+    equipamento = models.ForeignKey(Equipamento, on_delete=models.PROTECT, related_name='exames')
 
     class Meta:
         ordering = ['-data']
@@ -112,10 +107,8 @@ class Relatorio(models.Model):
     data = models.DateField()
     texto = models.TextField(blank=True)
     conclusao = models.CharField(max_length=500)
-    medico = models.ForeignKey(
-        Medico, on_delete=models.PROTECT, related_name='relatorios')
-    exame = models.OneToOneField(
-        Exame, on_delete=models.PROTECT, related_name='relatorio')
+    medico = models.ForeignKey(Medico, on_delete=models.PROTECT, related_name='relatorios')
+    exame = models.OneToOneField(Exame, on_delete=models.PROTECT, related_name='relatorio')
 
     class Meta:
         ordering = ['-data']

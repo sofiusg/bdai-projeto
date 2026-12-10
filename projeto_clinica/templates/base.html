@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="{% static 'css/styles.css' %}">
     <style>
         html { scroll-behavior: smooth; }
-        section[id] { scroll-margin-top: 70px; }   /* a navbar não tapa o título da secção */
+        section[id] { scroll-margin-top: 70px; }
         .card-link { transition: transform .15s, box-shadow .15s; }
         .card-link:hover { transform: translateY(-4px); box-shadow: 0 .5rem 1rem rgba(0,0,0,.15) !important; }
     </style>
@@ -31,12 +31,9 @@
         {# Elementos da barra de navegação #}
         <div class="collapse navbar-collapse" id="menu">
             <ul class="navbar-nav ms-auto align-items-xl-center">
-                <li class="nav-item"><a class="nav-link" href="{% url 'inicio' %}#sobre">Sobre</a></li>
-                <li class="nav-item"><a class="nav-link" href="{% url 'inicio' %}#profissionais">Profissionais</a></li>
-                <li class="nav-item"><a class="nav-link" href="{% url 'inicio' %}#servicos">Serviços</a></li>
                 {% if user.is_authenticated %}
                     {% if user.is_staff %}
-                        <li class="nav-item"><a class="nav-link" href="{% url 'home' %}"><i class="bi bi-gear"></i> Gestão</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{% url 'area_staff' %}"><i class="bi bi-gear"></i> Gestão</a></li>
                     {% endif %}
                     {% if user.paciente %}
                         <li class="nav-item"><a class="nav-link" href="{% url 'area_pessoal' %}"><i class="bi bi-person-circle"></i> Área pessoal</a></li>
@@ -47,6 +44,9 @@
                         </form>
                     </li>
                 {% else %}
+                    <li class="nav-item"><a class="nav-link" href="{% url 'inicio' %}#sobre">Sobre</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'inicio' %}#profissionais">Profissionais</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'inicio' %}#servicos">Serviços</a></li>
                     <li class="nav-item"><a class="nav-link" href="/admin/"><i class="bi bi-gear"></i> Admin</a></li>
                     <li class="nav-item"><a class="nav-link" href="{% url 'login' %}"><i class="bi bi-person-circle"></i> Área pessoal</a></li>
                 {% endif %}
@@ -68,7 +68,7 @@
     {% block content %}{% endblock %}
 </main>
 
-{# Informação de rodapé #}
+{# Rodapé #}
 <footer class="text-center text-muted py-3 border-top bg-white">
     <small>Projeto de Bases de Dados e Análise de Informação - Clínica de Imagiologia</small>
 </footer>

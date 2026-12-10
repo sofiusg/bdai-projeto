@@ -30,6 +30,10 @@ class EspecialidadeForm(BootstrapFormMixin, forms.ModelForm):
     class Meta:
         model = Especialidade
         fields = ['nome', 'descricao']
+        labels = {
+            'nome': 'Nome',
+            'descricao': 'Descrição'
+        }
         widgets = {
             'descricao': forms.Textarea(attrs={'rows': 3}),
         }
@@ -39,12 +43,28 @@ class MedicoForm(BootstrapFormMixin, forms.ModelForm):
     class Meta:
         model = Medico
         fields = ['nome', 'num_cedula', 'especialidade', 'email', 'telefone', 'foto']
+        labels = {
+            'nome': 'Nome',
+            'num_cedula': 'Número de cédula',
+            'especialidade': 'Especialidade',
+            'email': 'E-mail',
+            'telefone': 'Número de telefone',
+            'foto': 'Fotografia'
+        }
 
 
 class PacienteForm(BootstrapFormMixin, forms.ModelForm):
     class Meta:
         model = Paciente
         fields = ['nome', 'num_utente', 'data_nascimento', 'sexo', 'telefone', 'morada']
+        labels = {
+            'nome': 'Nome',
+            'num_utente': 'Número de utente',
+            'data_nascimento': 'Data de nascimento',
+            'sexo': 'Sexo',
+            'telefone': 'Número de telefone',
+            'morada': 'Morada'
+        }
         widgets = {
             'data_nascimento': forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'),
         }
@@ -54,6 +74,13 @@ class RelatorioForm(BootstrapFormMixin, forms.ModelForm):
     class Meta:
         model = Relatorio
         fields = ['exame', 'medico', 'data', 'texto', 'conclusao']
+        labels = {
+            'exame': 'Exame', 
+            'medico': 'Médico', 
+            'data': 'Data',
+            'texto': 'Observações', 
+            'conclusao': 'Conclusão'
+        }
         widgets = {
             'data': forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'),
             'texto': forms.Textarea(attrs={'rows': 5}),
@@ -74,6 +101,12 @@ class TipoExameForm(BootstrapFormMixin, forms.ModelForm):
     class Meta:
         model = TipoExame
         fields = ['nome', 'descricao', 'duracao_min', 'preco']
+        labels = {
+            'nome': 'Nome',
+            'descricao': 'Descrição',
+            'duracao_min': 'Duração (min)',
+            'preco': 'Preço'
+        }
         widgets = {
             'descricao': forms.Textarea(attrs={'rows': 3}),
         }
@@ -86,7 +119,6 @@ class EquipamentoForm(BootstrapFormMixin, forms.ModelForm):
                   'sala', 'tipos_exame', 'foto']
         widgets = {
             'data_aquisicao': forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'),
-            # N:N mostrada como caixas para marcar
             'tipos_exame': forms.CheckboxSelectMultiple,
         }
 
@@ -102,7 +134,7 @@ class ExameForm(BootstrapFormMixin, forms.ModelForm):
         }
 
     def clean(self):
-        # o equipamento escolhido tem de fazer o tipo de exame escolhido (usa a N:N)
+        # o equipamento escolhido tem de fazer o tipo de exame escolhido
         cleaned_data = super().clean()
         tipo = cleaned_data.get('tipo_exame')
         equipamento = cleaned_data.get('equipamento')
