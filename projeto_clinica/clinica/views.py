@@ -87,13 +87,13 @@ class EntidadeConfigMixin(StaffRequiredMixin):
 
 
 # =============================================================================
-# 2. PAINEL DE GESTÃO E VIEWS CRUD GENÉRICAS
+# 2. PAINEL DE GESTÃO (STAFF) E VIEWS GENÉRICAS
 # =============================================================================
 
 class AreaStaffView(StaffRequiredMixin, TemplateView):
     """Painel da gestão: o que há para fazer hoje e atalhos para cada entidade."""
 
-    template_name = "pessoal/area_staff.html"
+    template_name = "staff/area_staff.html"
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -120,7 +120,7 @@ class AreaStaffView(StaffRequiredMixin, TemplateView):
 class EntidadeListView(EntidadeConfigMixin, ResolverValorMixin, ListView):
     """Lista genérica com pesquisa (?q=), filtros e ações por linha."""
 
-    template_name = "lista_generica.html"
+    template_name = "staff/lista_generica.html"
     context_object_name = "object_list"
 
     def _lista_cfg(self):
@@ -203,7 +203,7 @@ class EntidadeListView(EntidadeConfigMixin, ResolverValorMixin, ListView):
 class EntidadeDetailView(EntidadeConfigMixin, ResolverValorMixin, DetailView):
     """Detalhe genérico de um registo com campos, ligações e relações."""
 
-    template_name = "detalhe_generico.html"
+    template_name = "staff/detalhe_generico.html"
     badge_cores = {
         "realizado": "success",
         "agendado": "warning",
@@ -270,6 +270,10 @@ class EntidadeDetailView(EntidadeConfigMixin, ResolverValorMixin, DetailView):
         imagem_campo = cfg.get("imagem_campo")
         imagem = getattr(obj, imagem_campo, None) if imagem_campo else None
 
+        criar_relatorio_url = None
+        if isinstance(obj, Exame) and not getattr(obj, "relatorio", None):
+            criar_relatorio_url = f"{reverse('relatorio_create')}?exame={obj.pk}"
+
         context.update({
             "titulo": self.get_titulo(obj),
             "icone": ent_cfg["icone"],
@@ -280,6 +284,7 @@ class EntidadeDetailView(EntidadeConfigMixin, ResolverValorMixin, DetailView):
             "list_url": reverse(f"{p}_list"),
             "edit_url": reverse(f"{p}_edit", args=[obj.pk]),
             "delete_url": reverse(f"{p}_delete", args=[obj.pk]),
+            "criar_relatorio_url": criar_relatorio_url,
         })
         return context
 
@@ -287,7 +292,7 @@ class EntidadeDetailView(EntidadeConfigMixin, ResolverValorMixin, DetailView):
 class EntidadeFormBaseMixin(EntidadeConfigMixin):
     """Base partilhada por criar e editar."""
 
-    template_name = "form_generico.html"
+    template_name = "staff/form_generico.html"
 
     def get_form_class(self):
         return self.form_class or self.get_config()["form_class"]
@@ -323,7 +328,7 @@ class EntidadeUpdateView(EntidadeFormBaseMixin, UpdateView):
 class EntidadeDeleteView(EntidadeConfigMixin, DeleteView):
     """Remoção genérica com tratamento amigável de ProtectedError."""
 
-    template_name = "confirm_delete.html"
+    template_name = "staff/confirm_delete.html"
 
     def get_success_url(self):
         return reverse(f"{self.get_prefix()}_list")
@@ -381,9 +386,9 @@ class EntrarView(LoginView):
 
 @login_required
 def redirecionar(request):
-    """Depois do login: staff vai para a gestão, pacientes para a área pessoal."""
+    """Depois do login: staff vai para a área de staff, utentes para a área pessoal."""
     if request.user.is_staff:
-        return redirect("area_admin")
+        return redirect("area_staff")
     return redirect("area_pessoal")
 
 

@@ -10,6 +10,7 @@
     </div>
 </section>
 
+{# ---------- Serviços ---------- #}
 <section id="servicos" class="container py-5">
     <div class="d-flex justify-content-between align-items-end mb-4">
         <h2 class="mb-0">
@@ -23,7 +24,22 @@
     </div>
     <div class="row g-4">
         {% for s in servicos %}
-        <div class="col-md-6 col-lg-4">{% include "publico/_cartao_servico.html" with s=s %}</div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="card card-link h-100 d-flex flex-column border-0 shadow-sm">
+                <div class="card-body flex-grow-1">
+                    <h3 class="h5">
+                        <a href="{% url 'servico_detail' s.pk %}" class="stretched-link text-decoration-none text-dark">
+                            <i class="bi bi-clipboard2-pulse text-primary"></i> {{ s.nome }}
+                        </a>
+                    </h3>
+                    <p class="text-muted mb-0">{{ s.descricao|default:""|truncatechars:110 }}</p>
+                </div>
+                <div class="card-footer bg-white d-flex justify-content-between small text-muted">
+                    <span><i class="bi bi-clock"></i> {{ s.duracao_min|default:"—" }} min</span>
+                    <span>{{ s.preco|default:"—" }} €</span>
+                </div>
+            </div>
+        </div>
         {% empty %}
             <p class="text-muted">Brevemente.</p>
         {% endfor %}
@@ -44,7 +60,19 @@
     </div>
     <div class="row g-4">
         {% for m in medicos %}
-        <div class="col-sm-6 col-lg-3">{% include "publico/_cartao_profissional.html" with m=m %}</div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="card card-link h-100 text-center p-3 border-0 shadow-sm">
+                {% if m.foto %}
+                    <img src="{{ m.foto.url }}" class="rounded-circle mx-auto mb-3" style="width:110px;height:110px;object-fit:cover;" alt="">
+                {% else %}
+                    <i class="bi bi-person-circle display-3 text-secondary"></i>
+                {% endif %}
+                <h3 class="h6 mb-1">
+                    <a href="{% url 'profissional_detail' m.pk %}" class="stretched-link text-decoration-none text-dark">{{ m.nome }}</a>
+                </h3>
+                <div class="text-muted small">{{ m.especialidade }}</div>
+            </div>
+        </div>
         {% empty %}
             <p class="text-muted">Brevemente.</p>
         {% endfor %}
@@ -57,7 +85,7 @@
     <p class="lead text-muted">
         A Clínica de Imagiologia foi fundada em 2026 por dois estudantes da Universidade de Coimbra: Ana Sofia Góis e Diogo Girão.
         Temos como missão fornecer uma plataforma para marcação de exames e onde os utentes podem ter um local onde consultar os seus resultados de exames realizados.
-        A Clínica encontra-se aberta de segunda a sexta das 8h30 a 17h30.
+        A Clínica encontra-se aberta de segunda a sexta das 8h30 às 17h30.
     </p>
 </section>
 

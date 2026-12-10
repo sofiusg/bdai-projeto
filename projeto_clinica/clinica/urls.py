@@ -60,7 +60,7 @@ urlpatterns = [
 
     # área pessoal do utente
     path("area-pessoal/", views.AreaPessoalView.as_view(), name="area_pessoal"),
-    path("exames/<int:pk>/", views.ExameDetalheView.as_view(), name="area_exame"),
+    path("area-pessoal/exames/<int:pk>/", views.ExameDetalheView.as_view(), name="area_exame"),
     path("marcar/", views.MarcarExameView.as_view(), name="area_marcar"),
 
     # área de staff

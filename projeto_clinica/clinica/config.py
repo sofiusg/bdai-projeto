@@ -186,7 +186,7 @@ ENTIDADES_CONFIG = {
                 ("Morada", "morada"),
             ],
             "relacionados": [
-                ("Exames", "exame_set", "exame_detail"),
+                ("Exames", "exames", "exame_detail"),
             ],
         },
     },
@@ -215,10 +215,9 @@ ENTIDADES_CONFIG = {
             "select_related": ["paciente", "tipo_exame", "equipamento", "relatorio"],
         },
         "detalhe": {
-            "template_name": "exame_detail.html",
             "imagem_campo": "imagem",
             "badge_campo": "estado",
-            "titulo_fn": lambda obj: f"{obj.tipo_exame.nome} — {obj.data:%d/%m/%Y}",
+            "titulo_fn": lambda obj: f"{obj.tipo_exame.nome} ({obj.data:%d/%m/%Y})",
             "campos": [
                 ("Paciente", "paciente.nome", "paciente_detail", "paciente"),
                 ("Nº utente", "paciente.num_utente"),
@@ -254,14 +253,14 @@ ENTIDADES_CONFIG = {
         },
         "detalhe": {
             "titulo_fn": lambda obj: (
-                f"Relatório de {obj.exame.paciente.nome} — {obj.data:%d/%m/%Y}"
+                f"Relatório de {obj.exame.paciente.nome} ({obj.data:%d/%m/%Y})"
             ),
             "campos": [
                 ("Exame", "exame.tipo_exame.nome", "exame_detail", "exame"),
                 ("Paciente", "exame.paciente.nome", "paciente_detail", "exame.paciente"),
                 ("Médico", "medico.nome", "medico_detail", "medico"),
                 ("Data", "data"),
-                ("Texto", "texto"),
+                ("Observações", "texto"),
                 ("Conclusão", "conclusao"),
             ],
         },
