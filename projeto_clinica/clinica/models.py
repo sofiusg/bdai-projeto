@@ -14,7 +14,7 @@ class Especialidade(models.Model):
 
 class Medico(models.Model):
     nome = models.CharField(max_length=120)
-    num_cedula = models.CharField(max_length=20, unique=True)
+    n_cedula = models.CharField("Nº de cédula", max_length=20, primary_key=True)
     email = models.EmailField(blank=True)
     telefone = models.CharField(max_length=20, blank=True)
     foto = models.ImageField(upload_to='medicos/', blank=True, null=True)
@@ -29,15 +29,15 @@ class Medico(models.Model):
         return self.nome
 
 
-class Paciente(models.Model):
+class Utente(models.Model):
 
     user = models.OneToOneField(settings.AUTH_USER_MODEL, null=True, blank=True,
-                                on_delete=models.SET_NULL, related_name="paciente")
+                                on_delete=models.SET_NULL, related_name="utente")
     
     SEXO_CHOICES = [('F', 'Feminino'), ('M', 'Masculino'), ('O', 'Outro')]
 
     nome = models.CharField(max_length=120)
-    num_utente = models.CharField(max_length=20, unique=True)
+    n_utente = models.CharField("Nº de utente", max_length=20, primary_key=True)
     data_nascimento = models.DateField(null=True, blank=True)
     sexo = models.CharField(max_length=1, choices=SEXO_CHOICES, blank=True)
     telefone = models.CharField(max_length=20, blank=True)
@@ -68,7 +68,7 @@ class Equipamento(models.Model):
     nome = models.CharField(max_length=120)
     fabricante = models.CharField(max_length=100, blank=True)
     modelo = models.CharField(max_length=100, blank=True)
-    num_serie = models.CharField(max_length=50, unique=True)
+    n_serie = models.CharField(max_length=50, unique=True)
     data_aquisicao = models.DateField(null=True, blank=True)
     sala = models.CharField(max_length=50, blank=True)
     foto = models.ImageField(upload_to='equipamentos/', blank=True, null=True)
@@ -92,7 +92,7 @@ class Exame(models.Model):
     estado = models.CharField(max_length=10, choices=ESTADO_CHOICES, default='agendado')
     observacoes = models.TextField(blank=True)
     imagem = models.ImageField(upload_to='exames/', blank=True, null=True)
-    paciente = models.ForeignKey(Paciente, on_delete=models.PROTECT, related_name='exames')
+    utente = models.ForeignKey(Utente, on_delete=models.PROTECT, related_name='exames')
     tipo_exame = models.ForeignKey(TipoExame, on_delete=models.PROTECT, related_name='exames')
     equipamento = models.ForeignKey(Equipamento, on_delete=models.PROTECT, related_name='exames')
 
@@ -100,13 +100,13 @@ class Exame(models.Model):
         ordering = ['-data']
 
     def __str__(self):
-        return f"{self.tipo_exame} - {self.paciente} ({self.data})"
+        return f"{self.tipo_exame} - {self.utente} ({self.data})"
 
 
 class Relatorio(models.Model):
     data = models.DateField()
-    texto = models.TextField(blank=True)
-    conclusao = models.CharField(max_length=500)
+    observacoes = models.TextField("Observações", blank=True)
+    conclusao = models.CharField("Conclusão", max_length=500)
     medico = models.ForeignKey(Medico, on_delete=models.PROTECT, related_name='relatorios')
     exame = models.OneToOneField(Exame, on_delete=models.PROTECT, related_name='relatorio')
 

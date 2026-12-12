@@ -5,7 +5,7 @@ from .forms import (
     EspecialidadeForm,
     ExameForm,
     MedicoForm,
-    PacienteForm,
+    UtenteForm,
     RelatorioForm,
     TipoExameForm,
 )
@@ -14,7 +14,7 @@ from .models import (
     Especialidade,
     Exame,
     Medico,
-    Paciente,
+    Utente,
     Relatorio,
     TipoExame,
 )
@@ -56,12 +56,12 @@ ENTIDADES_CONFIG = {
             "placeholder": "Nome ou nº de cédula...",
             "colunas": [
                 ("Nome", "nome"),
-                ("Cédula", "num_cedula"),
+                ("Cédula", "n_cedula"),
                 ("Especialidade", "especialidade.nome"),
                 ("Email", "email"),
                 ("Telefone", "telefone"),
             ],
-            "pesquisa": ["nome", "num_cedula"],
+            "pesquisa": ["nome", "n_cedula"],
             "filtros": [
                 (
                     "especialidade",
@@ -75,7 +75,7 @@ ENTIDADES_CONFIG = {
         "detalhe": {
             "imagem_campo": "foto",
             "campos": [
-                ("Nº de cédula", "num_cedula"),
+                ("Nº de cédula", "n_cedula"),
                 ("Especialidade", "especialidade.nome", "especialidade_detail", "especialidade"),
                 ("Email", "email"),
                 ("Telefone", "telefone"),
@@ -127,10 +127,10 @@ ENTIDADES_CONFIG = {
                 ("Nome", "nome"),
                 ("Fabricante", "fabricante"),
                 ("Modelo", "modelo"),
-                ("Nº série", "num_serie"),
+                ("Nº série", "n_serie"),
                 ("Sala", "sala"),
             ],
-            "pesquisa": ["nome", "fabricante", "modelo", "num_serie"],
+            "pesquisa": ["nome", "fabricante", "modelo", "n_serie"],
             "filtros": [
                 (
                     "tipo",
@@ -146,7 +146,7 @@ ENTIDADES_CONFIG = {
             "campos": [
                 ("Fabricante", "fabricante"),
                 ("Modelo", "modelo"),
-                ("Nº de série", "num_serie"),
+                ("Nº de série", "n_serie"),
                 ("Data de aquisição", "data_aquisicao"),
                 ("Sala", "sala"),
             ],
@@ -156,30 +156,30 @@ ENTIDADES_CONFIG = {
             ],
         },
     },
-    "paciente": {
+    "utente": {
         "nome_plural": "Utentes",
         "nome_singular": "utente",
-        "url_slug": "pacientes",
+        "url_slug": "utentes",
         "icone": "bi-people",
-        "model": Paciente,
-        "form_class": PacienteForm,
+        "model": Utente,
+        "form_class": UtenteForm,
         "lista": {
             "placeholder": "Nome ou nº de utente...",
             "colunas": [
                 ("Nome", "nome"),
-                ("Nº utente", "num_utente"),
+                ("Nº utente", "n_utente"),
                 ("Nascimento", "data_nascimento"),
                 ("Sexo", "get_sexo_display"),
                 ("Telefone", "telefone"),
             ],
-            "pesquisa": ["nome", "num_utente"],
+            "pesquisa": ["nome", "n_utente"],
             "filtros": [
-                ("sexo", "Todos os sexos", Paciente.SEXO_CHOICES, "sexo"),
+                ("sexo", "Todos os sexos", Utente.SEXO_CHOICES, "sexo"),
             ],
         },
         "detalhe": {
             "campos": [
-                ("Nº de utente", "num_utente"),
+                ("Nº de utente", "n_utente"),
                 ("Data de nascimento", "data_nascimento"),
                 ("Sexo", "get_sexo_display"),
                 ("Telefone", "telefone"),
@@ -197,30 +197,30 @@ ENTIDADES_CONFIG = {
         "icone": "bi-clipboard2-pulse",
         "model": Exame,
         "form_class": ExameForm,
-        "parametros_iniciais": ["paciente"],
+        "parametros_iniciais": ["utente"],
         "lista": {
-            "placeholder": "Nome ou nº de utente do paciente...",
+            "placeholder": "Nome ou nº de utente...",
             "colunas": [
-                ("Paciente", "paciente.nome"),
+                ("Utente", "utente.nome"),
                 ("Tipo", "tipo_exame.nome"),
                 ("Equipamento", "equipamento.nome"),
                 ("Data", "data"),
                 ("Estado", "get_estado_display"),
             ],
-            "pesquisa": ["paciente__nome", "paciente__num_utente"],
+            "pesquisa": ["utente__nome", "utente__n_utente"],
             "filtros": [
                 ("estado", "Todos os estados", Exame.ESTADO_CHOICES, "estado"),
                 ("tipo", "Todos os tipos", lambda: TipoExame.objects.all(), "tipo_exame_id"),
             ],
-            "select_related": ["paciente", "tipo_exame", "equipamento", "relatorio"],
+            "select_related": ["utente", "tipo_exame", "equipamento", "relatorio"],
         },
         "detalhe": {
             "imagem_campo": "imagem",
             "badge_campo": "estado",
             "titulo_fn": lambda obj: f"{obj.tipo_exame.nome} ({obj.data:%d/%m/%Y})",
             "campos": [
-                ("Paciente", "paciente.nome", "paciente_detail", "paciente"),
-                ("Nº utente", "paciente.num_utente"),
+                ("Utente", "utente.nome", "utente_detail", "utente"),
+                ("Nº utente", "utente.n_utente"),
                 ("Tipo de exame", "tipo_exame.nome", "tipoexame_detail", "tipo_exame"),
                 ("Equipamento", "equipamento", "equipamento_detail", "equipamento"),
                 ("Data", "data"),
@@ -237,27 +237,27 @@ ENTIDADES_CONFIG = {
         "form_class": RelatorioForm,
         "parametros_iniciais": ["exame"],
         "lista": {
-            "placeholder": "Paciente ou conclusão...",
+            "placeholder": "Utente ou conclusão...",
             "colunas": [
-                ("Paciente", "exame.paciente.nome"),
+                ("Utente", "exame.utente.nome"),
                 ("Exame", "exame.tipo_exame.nome"),
                 ("Médico", "medico.nome"),
                 ("Data", "data"),
                 ("Conclusão", "conclusao"),
             ],
-            "pesquisa": ["exame__paciente__nome", "conclusao"],
+            "pesquisa": ["exame__utente__nome", "conclusao"],
             "filtros": [
                 ("medico", "Todos os médicos", lambda: Medico.objects.all(), "medico_id"),
             ],
-            "select_related": ["medico", "exame__paciente", "exame__tipo_exame"],
+            "select_related": ["medico", "exame__utente", "exame__tipo_exame"],
         },
         "detalhe": {
             "titulo_fn": lambda obj: (
-                f"Relatório de {obj.exame.paciente.nome} ({obj.data:%d/%m/%Y})"
+                f"Relatório de {obj.exame.utente.nome} ({obj.data:%d/%m/%Y})"
             ),
             "campos": [
                 ("Exame", "exame.tipo_exame.nome", "exame_detail", "exame"),
-                ("Paciente", "exame.paciente.nome", "paciente_detail", "exame.paciente"),
+                ("Utente", "exame.utente.nome", "utente_detail", "exame.utente"),
                 ("Médico", "medico.nome", "medico_detail", "medico"),
                 ("Data", "data"),
                 ("Observações", "texto"),

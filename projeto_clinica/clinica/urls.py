@@ -2,7 +2,7 @@
 
 from django.contrib import admin
 from django.contrib.auth.views import LogoutView
-from django.urls import path
+from django.urls import path, include
 
 from . import views
 from .config import ENTIDADES_CONFIG
@@ -24,17 +24,17 @@ def _entidade_patterns():
                 name=f"{prefixo}_create",
             ),
             path(
-                f"{slug}/<int:pk>/",
+                f"{slug}/<str:pk>/",
                 views.EntidadeDetailView.as_view(url_prefix=prefixo),
                 name=f"{prefixo}_detail",
             ),
             path(
-                f"{slug}/<int:pk>/edit/",
+                f"{slug}/<str:pk>/edit/",
                 views.EntidadeUpdateView.as_view(url_prefix=prefixo),
                 name=f"{prefixo}_edit",
             ),
             path(
-                f"{slug}/<int:pk>/delete/",
+                f"{slug}/<str:pk>/delete/",
                 views.EntidadeDeleteView.as_view(url_prefix=prefixo),
                 name=f"{prefixo}_delete",
             ),
@@ -52,7 +52,7 @@ urlpatterns = [
     path("sair/", LogoutView.as_view(), name="logout"),
     path("redirecionar/", views.redirecionar, name="redirecionar"),
     path("profissionais/", views.ProfissionalListView.as_view(), name="profissional_lista"),
-    path("profissionais/<int:pk>/", views.ProfissionalDetalheView.as_view(), name="profissional_detail"),
+    path("profissionais/<str:pk>/", views.ProfissionalDetalheView.as_view(), name="profissional_detail"),
     path("servicos/", views.ServicoListView.as_view(), name="servico_lista"),
     path("servicos/<int:pk>/", views.ServicoDetalheView.as_view(), name="servico_detail"),
     path("registar/", views.RegistoView.as_view(), name="registo"),
@@ -65,5 +65,5 @@ urlpatterns = [
 
     # área de staff
     path("gestao/", views.AreaStaffView.as_view(), name="area_staff"),
-    *_entidade_patterns(),
+    path("gestao/", include(_entidade_patterns())),
 ]

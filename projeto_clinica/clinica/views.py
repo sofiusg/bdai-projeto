@@ -24,7 +24,7 @@ from django.views.generic import (
 
 from .config import ENTIDADES_CONFIG
 from .forms import LoginForm, MarcacaoForm, PerfilForm, RegistoForm
-from .models import Exame, Medico, Paciente, TipoExame
+from .models import Exame, Medico, Utente, TipoExame
 
 
 # =============================================================================
@@ -99,7 +99,7 @@ class AreaStaffView(StaffRequiredMixin, TemplateView):
         context = super().get_context_data(**kwargs)
         hoje = timezone.localdate()
 
-        exames = Exame.objects.select_related("paciente", "tipo_exame", "equipamento")
+        exames = Exame.objects.select_related("utente", "tipo_exame", "equipamento")
         agendados = exames.filter(estado="agendado", data__gte=hoje)
         sem_relatorio = exames.filter(estado="realizado", relatorio__isnull=True)
 
@@ -373,7 +373,7 @@ class InicioView(TemplateView):
             "medicos": medicos[:8],
             "total_profissionais": medicos.count(),
             "total_exames": Exame.objects.filter(estado="realizado").count(),
-            "total_utentes": Paciente.objects.count(),
+            "total_utentes": Utente.objects.count(),
         })
         return context
 
@@ -439,7 +439,7 @@ class ServicoListView(ListView):
 
 
 class RegistoView(FormView):
-    """Criação de conta de paciente; no fim, a pessoa fica logo autenticada."""
+    """Criação de conta de utente; no fim, a pessoa fica logo autenticada."""
 
     template_name = "publico/registo.html"
     form_class = RegistoForm
@@ -452,48 +452,48 @@ class RegistoView(FormView):
         return super().form_valid(form)
 
 
-class PacienteRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
-    """Só utilizadores ligados a um paciente."""
+class UtenteRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
+    """Só utilizadores ligados a um utente."""
 
     def test_func(self):
-        return hasattr(self.request.user, "paciente")
+        return hasattr(self.request.user, "utente")
 
     def handle_no_permission(self):
         if self.request.user.is_authenticated:
-            messages.warning(self.request, "Esta área é só para pacientes.")
+            messages.warning(self.request, "Esta área é só para utentes.")
             return redirect("inicio")
         return super().handle_no_permission()
 
 
-class ExamesDoPacienteMixin(PacienteRequiredMixin):
-    """Só devolve os exames do próprio paciente (o de outro dá 404)."""
+class ExamesDoUtenteMixin(UtenteRequiredMixin):
+    """Só devolve os exames do próprio utente (o de outro dá 404)."""
 
     def get_queryset(self):
         return (
-            Exame.objects.filter(paciente=self.request.user.paciente)
+            Exame.objects.filter(utente=self.request.user.utente)
             .select_related("tipo_exame", "equipamento")
             .order_by("-data")
         )
 
 
-class AreaPessoalView(ExamesDoPacienteMixin, ListView):
+class AreaPessoalView(ExamesDoUtenteMixin, ListView):
     template_name = "pessoal/area_pessoal.html"
     context_object_name = "exames"
 
 
-class ExameDetalheView(ExamesDoPacienteMixin, DetailView):
+class ExameDetalheView(ExamesDoUtenteMixin, DetailView):
     template_name = "pessoal/exame_detail.html"
     context_object_name = "exame"
 
 
-class MarcarExameView(PacienteRequiredMixin, CreateView):
+class MarcarExameView(UtenteRequiredMixin, CreateView):
     model = Exame
     form_class = MarcacaoForm
     template_name = "pessoal/marcacao.html"
     success_url = reverse_lazy("area_pessoal")
 
     def form_valid(self, form):
-        form.instance.paciente = self.request.user.paciente
+        form.instance.utente = self.request.user.utente
         form.instance.equipamento = form.equipamento
         form.instance.estado = "agendado"
         messages.success(self.request, "Marcação registada com sucesso.")
@@ -507,7 +507,7 @@ class MarcarExameView(PacienteRequiredMixin, CreateView):
         return initial
 
 
-class PerfilView(PacienteRequiredMixin, UpdateView):
+class PerfilView(UtenteRequiredMixin, UpdateView):
     """O utente vê e edita os seus próprios dados."""
 
     form_class = PerfilForm
@@ -515,7 +515,7 @@ class PerfilView(PacienteRequiredMixin, UpdateView):
     success_url = reverse_lazy("area_perfil")
 
     def get_object(self, queryset=None):
-        return self.request.user.paciente
+        return self.request.user.utente
 
     def form_valid(self, form):
         messages.success(self.request, "Dados atualizados.")

@@ -4,7 +4,7 @@
 <div class="container py-4">
 
     <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-        <h1 class="h3 mb-0">Olá, {{ user.paciente.nome }}</h1>
+        <h1 class="h3 mb-0">Olá, {{ user.utente.nome }}</h1>
         <a href="{% url 'area_marcar' %}" class="btn btn-success"><i class="bi bi-calendar-plus"></i> Nova marcação</a>
     </div>
 
@@ -24,10 +24,10 @@
                         <a href="{% url 'area_perfil' %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i> Editar</a>
                     </div>
                     <dl class="mb-0">
-                        <dt class="text-muted">Nº de utente</dt><dd>{{ user.paciente.num_utente }}</dd>
+                        <dt class="text-muted">Nº de utente</dt><dd>{{ user.utente.num_utente }}</dd>
                         <dt class="text-muted">Email</dt><dd>{{ user.email|default:"—" }}</dd>
-                        <dt class="text-muted">Telefone</dt><dd>{{ user.paciente.telefone|default:"—" }}</dd>
-                        <dt class="text-muted">Morada</dt><dd class="mb-0">{{ user.paciente.morada|default:"—" }}</dd>
+                        <dt class="text-muted">Telefone</dt><dd>{{ user.utente.telefone|default:"—" }}</dd>
+                        <dt class="text-muted">Morada</dt><dd class="mb-0">{{ user.utente.morada|default:"—" }}</dd>
                     </dl>
                 </div>
             </div>

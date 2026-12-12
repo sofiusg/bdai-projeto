@@ -20,8 +20,9 @@
 {# Barra de navegação no topo da página #}
 <nav class="navbar navbar-expand-xl navbar-dark bg-primary shadow-sm">
     <div class="container">
-        {# Logotipo e nome da empresa, redireciona para página inicial #}
-        <a class="navbar-brand fw-bold" href="{% url 'inicio' %}">
+        {# Logotipo: para staff leva ao painel de gestão, no resto do site leva à página inicial #}
+        <a class="navbar-brand fw-bold"
+        href="{% if '/gestao/' in request.path %}{% url 'area_staff' %}{% else %}{% url 'inicio' %}{% endif %}">
             <i class="bi bi-heart-pulse"></i> Clínica de Imagiologia
         </a>
         {# Barra de navegação colapsa num toggle quando a janela tem tamanho diminuído #}
@@ -33,9 +34,9 @@
             <ul class="navbar-nav ms-auto align-items-xl-center">
                 {% if user.is_authenticated %}
                     {% if user.is_staff %}
-                        <li class="nav-item"><a class="nav-link" href="{% url 'area_staff' %}"><i class="bi bi-gear"></i> Gestão</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{% url 'area_staff' %}"><i class="bi bi-gear"></i> Painel de gestão</a></li>
                     {% endif %}
-                    {% if user.paciente %}
+                    {% if user.utente %}
                         <li class="nav-item"><a class="nav-link" href="{% url 'area_pessoal' %}"><i class="bi bi-person-circle"></i> Área pessoal</a></li>
                     {% endif %}
                     <li class="nav-item">
