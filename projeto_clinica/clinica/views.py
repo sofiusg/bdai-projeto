@@ -1,7 +1,14 @@
-"""Views da aplicação Clínica de Imagiologia."""
+"""
+Views da aplicação, organizadas por zona:
+
+  - Site público: página inicial, listas e detalhe de serviços e profissionais, login e registo de utentes.
+  - Área pessoal do utente: pode ver os seus exames e relatórios, marcar exames e editar o seu perfil.
+  - Área de staff: painel de gestão e views genéricas de entidade (lista, detalhe, criar, editar, apagar).
+
+O acesso a cada zona é protegido por mixins (staff ou utente com sessão iniciada).
+"""
 
 from datetime import date
-
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
@@ -12,16 +19,7 @@ from django.shortcuts import redirect
 from django.template import Variable, VariableDoesNotExist
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
-from django.views.generic import (
-    CreateView,
-    DeleteView,
-    DetailView,
-    FormView,
-    ListView,
-    TemplateView,
-    UpdateView,
-)
-
+from django.views.generic import CreateView, DeleteView, DetailView, FormView, ListView, TemplateView, UpdateView
 from .config import ENTIDADES_CONFIG
 from .forms import LoginForm, MarcacaoForm, PerfilForm, RegistoForm
 from .models import Exame, Medico, Utente, TipoExame

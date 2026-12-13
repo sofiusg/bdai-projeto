@@ -1,5 +1,19 @@
+"""
+Modelo de dados da Clínica de Imagiologia.
+
+Define as entidades e as relações entre elas:
+  - Especialidade (1:N com Medico)
+  - Medico        (chave primária: nº de cédula)
+  - Utente        (chave primária: nº de utente; ligado a um utilizador do Django)
+  - TipoExame     (N:N com Equipamento)
+  - Equipamento
+  - Exame         (pertence a um Utente, a um TipoExame e a um Equipamento)
+  - Relatorio     (1:1 com Exame; assinado por um Medico)
+"""
+
 from django.db import models
 from django.conf import settings
+
 
 class Especialidade(models.Model):
     nome = models.CharField(max_length=100)
@@ -30,7 +44,6 @@ class Medico(models.Model):
 
 
 class Utente(models.Model):
-
     user = models.OneToOneField(settings.AUTH_USER_MODEL, null=True, blank=True,
                                 on_delete=models.SET_NULL, related_name="utente")
     

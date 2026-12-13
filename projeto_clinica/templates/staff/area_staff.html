@@ -1,3 +1,7 @@
+{# Painel de gestão da área de staff: #}
+{# atalhos, indicadores (exames de hoje, agendados, relatórios por escrever), #}
+{# próximos exames, contagem e acesso a cada entidade. #}
+
 {% extends "base.html" %}
 {% block title %}Painel - Clínica{% endblock %}
 {% block content %}
@@ -105,7 +109,7 @@
     </div>
 </div>
 
-{# ---------- Gerir (acesso a cada entidade) ---------- #}
+{# ---------- Acesso e contagem de cada entidade ---------- #}
 <h2 class="h5 mb-3">Gerir</h2>
 <div class="row g-3">
     {% for nome, total, url_name, icone in contagens %}

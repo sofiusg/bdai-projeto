@@ -1,3 +1,11 @@
+"""
+Formulários da aplicação.
+
+  - BootstrapFormMixin: aplica o estilo do Bootstrap a todos os campos.
+  - Um ModelForm por entidade, usados na gestão (criar/editar).
+  - Formulários do site: login, registo de utente, marcação de exame e perfil do usuário.
+"""
+
 from datetime import date
 from django import forms
 from django.contrib.auth import get_user_model

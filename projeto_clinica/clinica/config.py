@@ -1,23 +1,13 @@
-"""Configuração central das entidades de gestão da Clínica de Imagiologia."""
+"""
+Configuração das entidades.
 
-from .forms import (
-    EquipamentoForm,
-    EspecialidadeForm,
-    ExameForm,
-    MedicoForm,
-    UtenteForm,
-    RelatorioForm,
-    TipoExameForm,
-)
-from .models import (
-    Equipamento,
-    Especialidade,
-    Exame,
-    Medico,
-    Utente,
-    Relatorio,
-    TipoExame,
-)
+Consolida a descrição de cada entidade num só dicionário 
+(títulos, ícone, endereço url, colunas da lista, campos de pesquisa, filtros, campos do detalhe e relações). 
+É lido pelas views genéricas (views.py) e pelo urls.py para gerar as páginas de lista, detalhe, criar, editar e apagar.
+"""
+
+from .forms import EquipamentoForm, EspecialidadeForm, ExameForm, MedicoForm, UtenteForm, RelatorioForm, TipoExameForm
+from .models import Equipamento, Especialidade, Exame, Medico, Utente, Relatorio, TipoExame
 
 ENTIDADES_CONFIG = {
     "especialidade": {

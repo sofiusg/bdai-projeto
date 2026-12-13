@@ -1,4 +1,13 @@
-"""Rotas da aplicação Clínica de Imagiologia."""
+"""
+Rotas da aplicação, agrupadas por zona: 
+
+    - admin do Django, 
+    - site público,
+    - área pessoal do utente,
+    - área de staff.
+
+As rotas das entidades são geradas em ciclo a partir de config.py, com os nomes <prefixo>_list, _create, _detail, _edit e _delete.
+"""
 
 from django.contrib import admin
 from django.contrib.auth.views import LogoutView

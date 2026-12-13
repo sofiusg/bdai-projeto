@@ -1,3 +1,5 @@
+{# Lista pública de serviços (tipos de exames), com pesquisa. #}
+
 {% extends "base.html" %}
 {% block title %}Serviços{% endblock %}
 {% block content %}
@@ -20,7 +22,22 @@
 
     <div class="row g-4">
         {% for s in servicos %}
-        <div class="col-md-6 col-lg-4">{% include "publico/_cartao_servico.html" with s=s %}</div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="card card-link h-100 d-flex flex-column border-0 shadow-sm">
+                <div class="card-body flex-grow-1">
+                    <h3 class="h5">
+                        <a href="{% url 'servico_detail' s.pk %}" class="stretched-link text-decoration-none text-dark">
+                            <i class="bi bi-clipboard2-pulse text-primary"></i> {{ s.nome }}
+                        </a>
+                    </h3>
+                    <p class="text-muted mb-0">{{ s.descricao|default:""|truncatechars:110 }}</p>
+                </div>
+                <div class="card-footer bg-white d-flex justify-content-between small text-muted">
+                    <span><i class="bi bi-clock"></i> {{ s.duracao_min|default:"—" }} min</span>
+                    <span>{{ s.preco|default:"—" }} €</span>
+                </div>
+            </div>
+        </div>
         {% empty %}
             <p class="text-muted">Nenhum serviço encontrado.</p>
         {% endfor %}

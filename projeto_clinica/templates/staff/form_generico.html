@@ -1,3 +1,6 @@
+{# Formulário genérico de criar/editar, usado por todas as entidades da gestão: #}
+{# campos, erros de validação e botões Guardar e Cancelar. #}
+
 {% extends "base.html" %}
 {% block title %}{% if object %}Editar{% else %}Adicionar{% endif %} {{ titulo }}{% endblock %}
 {% block content %}
