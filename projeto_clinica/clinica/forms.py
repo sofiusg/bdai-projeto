@@ -86,7 +86,7 @@ class UtenteForm(BloquearPKMixin, BootstrapFormMixin, forms.ModelForm):
             'morada': 'Morada'
         }
         widgets = {
-            'data_nascimento': forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'),
+            'data_nascimento': forms.DateInput(attrs={'type': 'date'}, format='%d-%m-%Y'),
         }
 
 
@@ -120,9 +120,10 @@ class RelatorioForm(BootstrapFormMixin, forms.ModelForm):
 class TipoExameForm(BootstrapFormMixin, forms.ModelForm):
     class Meta:
         model = TipoExame
-        fields = ['nome', 'descricao', 'duracao_min', 'preco']
+        fields = ['nome', 'especialidade', 'descricao', 'duracao_min', 'preco']
         labels = {
             'nome': 'Nome',
+            'especialidade': 'Especialidade',
             'descricao': 'Descrição',
             'duracao_min': 'Duração (min)',
             'preco': 'Preço'
@@ -137,6 +138,16 @@ class EquipamentoForm(BootstrapFormMixin, forms.ModelForm):
         model = Equipamento
         fields = ['nome', 'fabricante', 'modelo', 'n_serie', 'data_aquisicao',
                   'sala', 'tipos_exame', 'foto']
+        labels = {
+            'nome': 'Nome',
+            'fabricante': 'Fabricante',
+            'modelo': 'Modelo',
+            'n_serie': 'Nº de série',
+            'data_aquisicao': 'Data de aquisição',
+            'sala': 'Sala',
+            'tipos_exame': 'Tipos de exame suportados',
+            'foto': 'Imagem'
+        }
         widgets = {
             'data_aquisicao': forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'),
             'tipos_exame': forms.CheckboxSelectMultiple,
@@ -148,8 +159,17 @@ class ExameForm(BootstrapFormMixin, forms.ModelForm):
         model = Exame
         fields = ['utente', 'tipo_exame', 'equipamento', 'data', 'estado',
                   'observacoes', 'imagem']
+        labels = {
+            'utente': 'Utente', 
+            'tipo_exame': 'Tipo de exame', 
+            'equipamento': 'Equipamento',
+            'data': 'Data',
+            'estado': 'Estado',
+            'observacoes': 'Observações', 
+            'imagem': 'Imagem'
+        }
         widgets = {
-            'data': forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'),
+            'data': forms.DateInput(attrs={'type': 'date'}, format='%d-%m-%Y'),
             'observacoes': forms.Textarea(attrs={'rows': 3}),
         }
 
@@ -175,6 +195,11 @@ class MarcacaoForm(BootstrapFormMixin, forms.ModelForm):
     class Meta:
         model = Exame
         fields = ["tipo_exame", "data", "observacoes"]
+        labels = {
+            'tipo_exame': 'Tipo de exame',
+            'data': 'Data',
+            'observacoes': 'Observações'
+        }
         widgets = {
             "data": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
             "observacoes": forms.Textarea(attrs={"rows": 3}),
@@ -273,6 +298,12 @@ class PerfilForm(BootstrapFormMixin, forms.ModelForm):
     class Meta:
         model = Utente
         fields = ["telefone", "morada", "data_nascimento", "sexo"]
+        labels = {
+            'telefone': 'Nº de telefone',
+            'morada': 'Morada',
+            'data_nascimento': 'Data de nascimento',
+            'sexo': 'Sexo'
+        }
         widgets = {
             "data_nascimento": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
         }

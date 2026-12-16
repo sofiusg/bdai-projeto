@@ -32,6 +32,7 @@ ENTIDADES_CONFIG = {
             ],
             "relacionados": [
                 ("Médicos desta especialidade", "medicos", "medico_detail"),
+                ("Tipos de exame desta especialidade", "tipos_exame", "tipoexame_detail"),
             ],
         },
     },
@@ -83,17 +84,33 @@ ENTIDADES_CONFIG = {
         "model": TipoExame,
         "form_class": TipoExameForm,
         "lista": {
-            "placeholder": "Nome ou descrição...",
+            "placeholder": "Nome, descrição ou especialidade...",
             "colunas": [
                 ("Nome", "nome"),
+                ("Especialidade", "especialidade.nome"),
                 ("Descrição", "descricao"),
                 ("Duração (min)", "duracao_min"),
                 ("Preço", "preco"),
             ],
-            "pesquisa": ["nome", "descricao"],
+            "pesquisa": ["nome", "descricao", "especialidade__nome"],
+            "filtros": [
+                (
+                    "especialidade",
+                    "Todas as especialidades",
+                    lambda: Especialidade.objects.all(),
+                    "especialidade_id",
+                ),
+            ],
+            "select_related": ["especialidade"],
         },
         "detalhe": {
             "campos": [
+                (
+                    "Especialidade responsável",
+                    "especialidade.nome",
+                    "especialidade_detail",
+                    "especialidade",
+                ),
                 ("Descrição", "descricao"),
                 ("Duração (min)", "duracao_min"),
                 ("Preço", "preco"),
@@ -250,7 +267,7 @@ ENTIDADES_CONFIG = {
                 ("Utente", "exame.utente.nome", "utente_detail", "exame.utente"),
                 ("Médico", "medico.nome", "medico_detail", "medico"),
                 ("Data", "data"),
-                ("Observações", "texto"),
+                ("Observações", "observacoes"),
                 ("Conclusão", "conclusao"),
             ],
         },

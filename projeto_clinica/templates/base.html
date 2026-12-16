@@ -49,12 +49,12 @@
                             <button class="nav-link btn btn-link">Sair</button>
                         </form>
                     </li>
-                {% else %}
+                {% else %} {# Site público #}
                     <li class="nav-item"><a class="nav-link" href="{% url 'inicio' %}#sobre">Sobre</a></li>
                     <li class="nav-item"><a class="nav-link" href="{% url 'inicio' %}#profissionais">Profissionais</a></li>
                     <li class="nav-item"><a class="nav-link" href="{% url 'inicio' %}#servicos">Serviços</a></li>
                     <li class="nav-item"><a class="nav-link" href="/admin/"><i class="bi bi-gear"></i> Admin</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{% url 'login' %}"><i class="bi bi-person-circle"></i> Área pessoal</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'login' %}"><i class="bi bi-person-circle"></i> Iniciar sessão</a></li>
                 {% endif %}
             </ul>
         </div>

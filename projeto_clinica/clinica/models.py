@@ -13,6 +13,7 @@ Define as entidades e as relações entre elas:
 
 from django.db import models
 from django.conf import settings
+from django.core.exceptions import ValidationError
 
 
 class Especialidade(models.Model):
@@ -46,7 +47,7 @@ class Medico(models.Model):
 class Utente(models.Model):
     user = models.OneToOneField(settings.AUTH_USER_MODEL, null=True, blank=True,
                                 on_delete=models.SET_NULL, related_name="utente")
-    
+
     SEXO_CHOICES = [('F', 'Feminino'), ('M', 'Masculino'), ('O', 'Outro')]
 
     nome = models.CharField(max_length=120)
@@ -62,11 +63,16 @@ class Utente(models.Model):
     def __str__(self):
         return self.nome
 
+
 class TipoExame(models.Model):
     nome = models.CharField(max_length=100)
     descricao = models.TextField(blank=True)
     duracao_min = models.PositiveIntegerField(null=True, blank=True)
     preco = models.DecimalField(max_digits=8, decimal_places=2, null=True, blank=True)
+    # Especialidade: só médicos desta especialidade assinam os relatórios
+    especialidade = models.ForeignKey(
+        Especialidade, verbose_name="Especialidade",
+        on_delete=models.PROTECT, related_name='tipos_exame')
 
     class Meta:
         ordering = ['nome']
@@ -127,6 +133,16 @@ class Relatorio(models.Model):
         ordering = ['-data']
         verbose_name = 'relatório'
         verbose_name_plural = 'relatórios'
+
+    def clean(self):
+        """O relatório só pode ser assinado por um médico da especialidade responsável."""
+        super().clean()
+        if self.exame_id and self.medico_id:
+            especialidade = self.exame.tipo_exame.especialidade
+            if self.medico.especialidade_id != especialidade.pk:
+                raise ValidationError({
+                    "medico": f"Este exame só pode ser reportado por médicos de {especialidade}."
+                })
 
     def __str__(self):
         return f"Relatório de {self.exame}"
