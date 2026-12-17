@@ -86,7 +86,7 @@ class UtenteForm(BloquearPKMixin, BootstrapFormMixin, forms.ModelForm):
             'morada': 'Morada'
         }
         widgets = {
-            'data_nascimento': forms.DateInput(attrs={'type': 'date'}, format='%d-%m-%Y'),
+            'data_nascimento': forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'),
         }
 
 
@@ -169,7 +169,7 @@ class ExameForm(BootstrapFormMixin, forms.ModelForm):
             'imagem': 'Imagem'
         }
         widgets = {
-            'data': forms.DateInput(attrs={'type': 'date'}, format='%d-%m-%Y'),
+            'data': forms.DateInput(attrs={'type': 'date'}, format="%Y-%m-%d"),
             'observacoes': forms.Textarea(attrs={'rows': 3}),
         }
 
