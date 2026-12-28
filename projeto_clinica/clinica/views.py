@@ -368,11 +368,11 @@ class InicioView(TemplateView):
         especialidades = Especialidade.objects.order_by("nome")
 
         context.update({
-            "servicos": servicos[:6],
+            "servicos": servicos[:4],
             "total_servicos": servicos.count(),
-            "medicos": medicos[:8],
+            "medicos": medicos[:4],
             "total_profissionais": medicos.count(),
-            "especialidades": especialidades[:8],
+            "especialidades": especialidades[:4],
             "total_especialidades": especialidades.count(),
             "total_exames": Exame.objects.filter(estado="realizado").count(),
             "total_utentes": Utente.objects.count(),

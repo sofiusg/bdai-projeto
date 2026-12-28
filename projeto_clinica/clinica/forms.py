@@ -215,7 +215,7 @@ class MarcacaoForm(BootstrapFormMixin, forms.ModelForm):
         cleaned = super().clean()
         tipo = cleaned.get("tipo_exame")
         if tipo:
-            self.equipamento = tipo.equipamentos.first()   # related_name da N:N
+            self.equipamento = tipo.equipamentos.first()
             if not self.equipamento:
                 raise forms.ValidationError("Não há equipamento disponível para este exame.")
         return cleaned
@@ -223,25 +223,21 @@ class MarcacaoForm(BootstrapFormMixin, forms.ModelForm):
 
 class RegistoForm(BootstrapFormMixin, forms.Form):
     """
-    Registo de um novo utente pelo site. O nº de utente é o nome de utilizador.
-    Se já existir um utente com esse nº de utente e sem conta (criado pela receção),
-    a conta liga-se a ele, desde que a data de nascimento coincida.
+    Registo de utente pelo site público.
+    Se já existir um Utente sem conta com esse nº de utente, associa-lhe a nova conta.
     """
     nome = forms.CharField(max_length=150)
-    n_utente = forms.CharField(max_length=50, label="Nº de utente")
-    data_nascimento = forms.DateField(
-        label="Data de nascimento",
-        widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"))
+    n_utente = forms.IntegerField(label="Nº de utente", min_value=1)
     email = forms.EmailField()
-    telefone = forms.CharField(max_length=30, required=False)
     password1 = forms.CharField(label="Palavra-passe", widget=forms.PasswordInput)
     password2 = forms.CharField(label="Repetir palavra-passe", widget=forms.PasswordInput)
 
     utente_existente = None
 
+    # verificar se já há uma conta associada a este nº de utente
     def clean_n_utente(self):
-        num = self.cleaned_data["n_utente"].strip()
-        if get_user_model().objects.filter(username=num).exists():
+        num = self.cleaned_data["n_utente"]
+        if get_user_model().objects.filter(username=str(num)).exists():
             raise forms.ValidationError("Já existe uma conta com este nº de utente.")
         return num
 
@@ -258,17 +254,14 @@ class RegistoForm(BootstrapFormMixin, forms.Form):
             except forms.ValidationError as erro:
                 self.add_error("password1", erro)
 
-        # utente já registado pela clínica?
-        num, nasc = cleaned.get("n_utente"), cleaned.get("data_nascimento")
+        # associar a utente já existente pelo nº de utente
+        num = cleaned.get("n_utente")
         self.utente_existente = None
-        if num and nasc:
+        if num is not None:
             utente = Utente.objects.filter(n_utente=num).first()
             if utente:
                 if utente.user_id:
                     self.add_error("n_utente", "Este nº de utente já tem uma conta.")
-                elif utente.data_nascimento != nasc:
-                    self.add_error("data_nascimento",
-                                   "Os dados não correspondem ao registo existente.")
                 else:
                     self.utente_existente = utente
         return cleaned
@@ -276,18 +269,25 @@ class RegistoForm(BootstrapFormMixin, forms.Form):
     @transaction.atomic
     def save(self):
         d = self.cleaned_data
+        num_str = str(d["n_utente"])
         user = get_user_model().objects.create_user(
-            username=d["n_utente"], email=d["email"],
-            password=d["password1"], first_name=d["nome"])
+            username=num_str,
+            email=d["email"],
+            password=d["password1"],
+            first_name=d["nome"],
+        )
         if self.utente_existente:
             utente = self.utente_existente
             utente.user = user
+            if not utente.nome:
+                utente.nome = d["nome"]
             utente.save()
         else:
             Utente.objects.create(
-                nome=d["nome"], n_utente=d["n_utente"],
-                data_nascimento=d["data_nascimento"],
-                telefone=d["telefone"], user=user)
+                nome=d["nome"],
+                n_utente=num_str,
+                user=user,
+            )
         return user
 
 
