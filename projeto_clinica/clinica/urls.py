@@ -64,6 +64,8 @@ urlpatterns = [
     path("profissionais/<str:pk>/", views.ProfissionalDetalheView.as_view(), name="profissional_detail"),
     path("servicos/", views.ServicoListView.as_view(), name="servico_lista"),
     path("servicos/<int:pk>/", views.ServicoDetalheView.as_view(), name="servico_detail"),
+    path("especialidades-clinica/", views.EspecialidadeListView.as_view(), name="especialidade_lista"),
+    path("especialidades-clinica/<int:pk>/", views.EspecialidadeDetalheView.as_view(), name="especialidade_detalhe"),
     path("registar/", views.RegistoView.as_view(), name="registo"),
     path("perfil/", views.PerfilView.as_view(), name="area_perfil"),
 

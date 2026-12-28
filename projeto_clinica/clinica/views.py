@@ -22,7 +22,7 @@ from django.utils import timezone
 from django.views.generic import CreateView, DeleteView, DetailView, FormView, ListView, TemplateView, UpdateView
 from .config import ENTIDADES_CONFIG
 from .forms import LoginForm, MarcacaoForm, PerfilForm, RegistoForm
-from .models import Exame, Medico, Utente, TipoExame
+from .models import Exame, Medico, Utente, TipoExame, Especialidade
 
 
 # =============================================================================
@@ -365,11 +365,15 @@ class InicioView(TemplateView):
         context = super().get_context_data(**kwargs)
         servicos = TipoExame.objects.order_by("nome")
         medicos = Medico.objects.select_related("especialidade").order_by("nome")
+        especialidades = Especialidade.objects.order_by("nome")
+
         context.update({
             "servicos": servicos[:6],
             "total_servicos": servicos.count(),
             "medicos": medicos[:8],
             "total_profissionais": medicos.count(),
+            "especialidades": especialidades[:8],
+            "total_especialidades": especialidades.count(),
             "total_exames": Exame.objects.filter(estado="realizado").count(),
             "total_utentes": Utente.objects.count(),
         })
@@ -435,6 +439,25 @@ class ServicoListView(ListView):
             queryset = queryset.filter(Q(nome__icontains=q) | Q(descricao__icontains=q))
         return queryset
 
+
+class EspecialidadeDetalheView(DetailView):
+    """Página pública de uma especialidade e dos respetivos profissionais."""
+    model = Especialidade
+    template_name = "publico/especialidade_detalhe.html"
+    context_object_name = "especialidade"
+
+    def get_queryset(self):
+        return super().get_queryset().prefetch_related("medicos")
+
+
+class EspecialidadeListView(ListView):
+    """Lista pública de especialidades."""
+    model = Especialidade
+    template_name = "publico/especialidade_lista.html"
+    context_object_name = "especialidades"
+
+    def get_queryset(self):
+        return super().get_queryset().order_by("nome")
 
 class RegistoView(FormView):
     """Criação de conta de utente; no fim, a pessoa fica logo autenticada."""

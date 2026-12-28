@@ -6,7 +6,7 @@ Aplicação web em **Django** com base de dados **PostgreSQL** para gerir uma cl
 
 ## 1. Visão geral
 
-A aplicação está dividida em três componentes, cada uma com o seu público:
+A aplicação está dividida em três componentes:
 
 | Componente | Quem usa | Para que serve | Endereço |
 |---|---|---|---|
@@ -59,7 +59,7 @@ projeto_clinica/
 python manage.py migrate
 ```
 
-### Passo 4 - Carregar os dados de exemplo (`dados_exemplo.sql`)
+### Passo 4 - Carregar os dados de exemplo
 
 1. No pgAdmin, clicar com o botão direito em **clinicadb → Query Tool**.
 2. Executar o ficheiro `dados_exemplo.sql`.
@@ -70,9 +70,9 @@ python manage.py migrate
 python manage.py createsuperuser
 ```
 
-Escolher um nome de utilizador (por exemplo, `staff`), um email (pode ficar vazio) e uma palavra-passe. Esta conta dá acesso à gestão (`/gestao/`) e ao admin (`/admin/`).
+Escolher um nome de utilizador (por exemplo, `staff`), um email (pode ficar vazio) e uma palavra-passe. Esta conta dá acesso ao painel de gestão (`/gestao/`) e ao admin (`/admin/`).
 
-### Passo 7 – Arrancar o servidor
+### Passo 6 – Arrancar o servidor
 
 ```bash
 python manage.py runserver

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Especialidades{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0">Especialidades</h1>
+        <a href="{% url 'inicio' %}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left"></i> Início
+        </a>
+    </div>
+
+    <div class="row g-4">
+        {% for e in especialidades %}
+        <div class="col-sm-6 col-lg-3">
+            <div class="card card-link h-100 d-flex flex-column border-0 shadow-sm">
+                <div class="card-body flex-grow-1">
+                    <h2 class="h5">
+                        <a href="{% url 'especialidade_detalhe' e.pk %}" class="stretched-link text-decoration-none text-dark">
+                            <i class="bi bi-bookmark-star text-primary"></i> {{ e.nome }}
+                        </a>
+                    </h2>
+                    <p class="text-muted mb-0">{{ e.descricao|default:"Sem descrição disponível."|truncatechars:120 }}</p>
+                </div>
+                <div class="card-footer bg-white small text-muted">
+                    <i class="bi bi-person-badge"></i> {{ e.medicos.count }} profissionais
+                </div>
+            </div>
+        </div>
+        {% empty %}
+            <p class="text-muted">Sem especialidades disponíveis.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

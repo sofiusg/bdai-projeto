@@ -23,9 +23,6 @@
                 Serviços <i class="bi bi-arrow-right-short"></i>
             </a>
         </h2>
-        {% if total_servicos > servicos|length %}
-            <a href="{% url 'servico_lista' %}" class="text-decoration-none">Ver todos ({{ total_servicos }})</a>
-        {% endif %}
     </div>
     <div class="row g-4">
         {% for s in servicos %}
@@ -76,6 +73,44 @@
                     <a href="{% url 'profissional_detail' m.pk %}" class="stretched-link text-decoration-none text-dark">{{ m.nome }}</a>
                 </h3>
                 <div class="text-muted small">{{ m.especialidade }}</div>
+            </div>
+        </div>
+        {% empty %}
+            <p class="text-muted">Brevemente.</p>
+        {% endfor %}
+    </div>
+</section>
+
+{# ---------- Especialidades ---------- #}
+<section id="especialidades" class="container pb-5">
+    <div class="d-flex justify-content-between align-items-end mb-4">
+        <h2 class="mb-0">
+            <a href="{% url 'especialidade_lista' %}" class="link-dark link-underline-opacity-0 link-underline-opacity-100-hover">
+                Especialidades <i class="bi bi-arrow-right-short"></i>
+            </a>
+        </h2>
+        {% if total_especialidades > especialidades|length %}
+            <a href="{% url 'especialidade_lista' %}" class="text-decoration-none">Ver todas ({{ total_especialidades }})</a>
+        {% endif %}
+    </div>
+    <div class="row g-4">
+        {% for e in especialidades %}
+        <div class="col-sm-6 col-lg-3">
+            <div class="card card-link h-100 d-flex flex-column border-0 shadow-sm">
+                <div class="card-body flex-grow-1">
+                    <h3 class="h5">
+                        <a href="{% url 'especialidade_detalhe' e.pk %}" class="stretched-link text-decoration-none text-dark">
+                            <i class="bi bi-bookmark-star text-primary"></i> {{ e.nome }}
+                        </a>
+                    </h3>
+                    <p class="text-muted mb-0">{{ e.descricao|default:"Sem descrição disponível."|truncatechars:110 }}</p>
+                </div>
+                <div class="card-footer bg-white small text-muted">
+                    <i class="bi bi-person-badge"></i>
+                    {% with total=e.medicos.count %}
+                        {{ total }} {% if total == 1 %}profissional{% else %}profissionais{% endif %}
+                    {% endwith %}
+                </div>
             </div>
         </div>
         {% empty %}
