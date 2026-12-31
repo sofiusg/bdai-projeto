@@ -90,16 +90,27 @@ class UtenteForm(BloquearPKMixin, BootstrapFormMixin, forms.ModelForm):
         }
 
 
+class MedicoChoiceField(forms.ModelChoiceField):
+    def label_from_instance(self, obj):
+        especialidade = obj.especialidade.nome if obj.especialidade else 'Sem especialidade'
+        return f'{obj.nome} ({especialidade})'
+
+
 class RelatorioForm(BootstrapFormMixin, forms.ModelForm):
+    medico = MedicoChoiceField(
+        queryset=Medico.objects.select_related('especialidade').order_by('nome'),
+        label='Médico',
+    )
+
     class Meta:
         model = Relatorio
         fields = ['exame', 'medico', 'data', 'observacoes', 'conclusao']
         labels = {
-            'exame': 'Exame', 
-            'medico': 'Médico', 
+            'exame': 'Exame',
+            'medico': 'Médico',
             'data': 'Data',
-            'observacoes': 'Observações', 
-            'conclusao': 'Conclusão'
+            'observacoes': 'Observações',
+            'conclusao': 'Conclusão',
         }
         widgets = {
             'data': forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'),
@@ -115,6 +126,9 @@ class RelatorioForm(BootstrapFormMixin, forms.ModelForm):
         if self.instance.pk:
             exames = exames | Exame.objects.filter(pk=self.instance.exame_id)
         self.fields['exame'].queryset = exames
+        self.fields['medico'].queryset = (
+            Medico.objects.select_related('especialidade').order_by('nome')
+        )
 
 
 class TipoExameForm(BootstrapFormMixin, forms.ModelForm):
@@ -154,24 +168,48 @@ class EquipamentoForm(BootstrapFormMixin, forms.ModelForm):
         }
 
 
+class EquipamentoChoiceField(forms.ModelChoiceField):
+    def label_from_instance(self, obj):
+        tipos = ', '.join(t.nome for t in obj.tipos_exame.all())
+        if not tipos:
+            tipos = 'Sem tipos associados'
+        return f'{obj.nome} ({tipos})'
+
+
 class ExameForm(BootstrapFormMixin, forms.ModelForm):
+    equipamento = EquipamentoChoiceField(
+        queryset=Equipamento.objects.prefetch_related('tipos_exame').order_by('nome'),
+        label='Equipamento',
+    )
+
     class Meta:
         model = Exame
-        fields = ['utente', 'tipo_exame', 'equipamento', 'data', 'estado',
-                  'observacoes', 'imagem']
+        fields = [
+            'utente', 'tipo_exame', 'equipamento', 'data', 'estado',
+            'observacoes', 'imagem',
+        ]
         labels = {
-            'utente': 'Utente', 
-            'tipo_exame': 'Tipo de exame', 
+            'utente': 'Utente',
+            'tipo_exame': 'Tipo de exame',
             'equipamento': 'Equipamento',
             'data': 'Data',
             'estado': 'Estado',
-            'observacoes': 'Observações', 
-            'imagem': 'Imagem'
+            'observacoes': 'Observações',
+            'imagem': 'Imagem',
         }
         widgets = {
             'data': forms.DateInput(attrs={'type': 'date'}, format="%Y-%m-%d"),
             'observacoes': forms.Textarea(attrs={'rows': 3}),
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['tipo_exame'].queryset = (
+            TipoExame.objects.select_related('especialidade').order_by('nome')
+        )
+        self.fields['equipamento'].queryset = (
+            Equipamento.objects.prefetch_related('tipos_exame').order_by('nome')
+        )
 
     def clean(self):
         # o equipamento escolhido tem de fazer o tipo de exame escolhido
@@ -179,8 +217,10 @@ class ExameForm(BootstrapFormMixin, forms.ModelForm):
         tipo = cleaned_data.get('tipo_exame')
         equipamento = cleaned_data.get('equipamento')
         if tipo and equipamento and not equipamento.tipos_exame.filter(pk=tipo.pk).exists():
-            self.add_error('equipamento',
-                           f'O equipamento "{equipamento}" não faz exames do tipo "{tipo}".')
+            self.add_error(
+                'equipamento',
+                f'O equipamento "{equipamento}" não faz exames do tipo "{tipo}".',
+            )
         return cleaned_data
 
 

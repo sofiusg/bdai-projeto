@@ -7,8 +7,7 @@
 -- =====================================================================
 
 -- Apagar todos os dados das tabelas da app antes de inserir.
-TRUNCATE clinica_relatorio, clinica_exame, clinica_equipamento_tipos_exame, 
-		clinica_equipamento, clinica_tipoexame, clinica_medico, clinica_utente, clinica_especialidade 
+TRUNCATE clinica_relatorio, clinica_exame, clinica_equipamento_tipos_exame, clinica_equipamento, clinica_tipoexame, clinica_medico, clinica_utente, clinica_especialidade 
 RESTART IDENTITY CASCADE;
 
 BEGIN;
