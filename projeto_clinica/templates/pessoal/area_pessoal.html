@@ -41,11 +41,11 @@
                 <div class="card-header bg-white fw-semibold">Os meus exames</div>
                 <div class="table-responsive">
                     <table class="table table-hover align-middle mb-0">
-                        <thead><tr><th>Data</th><th>Exame</th><th>Equipamento</th><th>Estado</th><th></th></tr></thead>
+                        <thead><tr><th>Data e hora</th><th>Exame</th><th>Equipamento</th><th>Estado</th><th></th></tr></thead>
                         <tbody>
                         {% for e in exames %}
                             <tr>
-                                <td>{{ e.data|date:"d/m/Y" }}</td>
+                                <td>{{ e.data|date:"d/m/Y" }} {{ e.hora|time:"H:i" }}</td>
                                 <td>{{ e.tipo_exame.nome }}</td>
                                 <td>{{ e.equipamento.nome }}</td>
                                 <td><span class="badge text-bg-primary">{{ e.get_estado_display }}</span></td>
