@@ -95,27 +95,27 @@ JOIN clinica_tipoexame   t  ON t.nome  = v.tipo;
 -- ---------------------------------------------------------------------
 -- 6. Exames
 -- ---------------------------------------------------------------------
-INSERT INTO clinica_exame (data, estado, observacoes, imagem, utente_id, tipo_exame_id, equipamento_id)
-SELECT v.data, v.estado, v.obs, v.img, v.utente, t.id, eq.id
+INSERT INTO clinica_exame (data, hora, estado, observacoes, imagem, utente_id, tipo_exame_id, equipamento_id)
+SELECT v.data, v.hora, v.estado, v.obs, v.img, v.utente, t.id, eq.id
 FROM (VALUES
   -- realizados, com relatório
-  (CURRENT_DATE - 30, 'realizado', 'Sem queixas na altura do exame.',  'exames/radiografia_torax.jpeg',     '123456789', 'Radiografia',           'Raio-X Digital'),
-  (CURRENT_DATE - 25, 'realizado', 'Pedido pelo médico de família.',   'exames/tac.jpg',          			'234567890', 'TAC',                   'TAC Somatom'),
-  (CURRENT_DATE - 20, 'realizado', 'Acompanhamento cardiológico.',     'exames/ecocardiograma.jpg',         '345678901', 'Ecocardiograma',        'Ecocardiógrafo Vivid'),
-  (CURRENT_DATE - 15, 'realizado', 'Controlo de sinal na pele.',       'exames/dermatoscopia.jpg',          '456789012', 'Dermatoscopia',         'Dermatoscópio DermLite'),
-  (CURRENT_DATE - 10, 'realizado', 'Rastreio de osteoporose.',         'exames/densitometria.jpg',          '567890123', 'Densitometria Óssea',   'Densitómetro Lunar'),
-  (CURRENT_DATE - 7,  'realizado', 'Dores de cabeça persistentes.',    'exames/ressonancia_magnetica.jpg',  '123456789', 'Ressonância Magnética', 'Ressonância Magnetom'),
+  (CURRENT_DATE - 30, TIME '09:00', 'realizado', 'Sem queixas na altura do exame.',  'exames/radiografia_torax.jpeg',     '123456789', 'Radiografia',           'Raio-X Digital'),
+  (CURRENT_DATE - 25, TIME '10:30', 'realizado', 'Pedido pelo médico de família.',   'exames/tac.jpg',          			'234567890', 'TAC',                   'TAC Somatom'),
+  (CURRENT_DATE - 20, TIME '11:00', 'realizado', 'Acompanhamento cardiológico.',     'exames/ecocardiograma.jpg',         '345678901', 'Ecocardiograma',        'Ecocardiógrafo Vivid'),
+  (CURRENT_DATE - 15, TIME '14:30', 'realizado', 'Controlo de sinal na pele.',       'exames/dermatoscopia.jpg',          '456789012', 'Dermatoscopia',         'Dermatoscópio DermLite'),
+  (CURRENT_DATE - 10, TIME '09:30', 'realizado', 'Rastreio de osteoporose.',         'exames/densitometria.jpg',          '567890123', 'Densitometria Óssea',   'Densitómetro Lunar'),
+  (CURRENT_DATE - 7, TIME '16:00', 'realizado', 'Dores de cabeça persistentes.',    'exames/ressonancia_magnetica.jpg',  '123456789', 'Ressonância Magnética', 'Ressonância Magnetom'),
   -- realizados, sem relatório
-  (CURRENT_DATE - 3,  'realizado', 'Jejum de 6 horas cumprido.',       'exames/ecografia.jpg',   		    '678901234', 'Ecografia Abdominal',   'Ecógrafo Affiniti'),
-  (CURRENT_DATE - 1,  'realizado', '',                                 'exames/radiografia_joelho.jpg',     '789012345', 'Radiografia',           'Raio-X Digital'),
+  (CURRENT_DATE - 3, TIME '08:30', 'realizado', 'Jejum de 6 horas cumprido.',       'exames/ecografia.jpg',   		    '678901234', 'Ecografia Abdominal',   'Ecógrafo Affiniti'),
+  (CURRENT_DATE - 1, TIME '15:00', 'realizado', '',                                 'exames/radiografia_joelho.jpg',     '789012345', 'Radiografia',           'Raio-X Digital'),
   -- agendados (sem imagem)
-  (CURRENT_DATE,      'agendado',  '',                                 NULL,                                '234567890', 'TAC',                   'TAC Somatom'),
-  (CURRENT_DATE + 2,  'agendado',  '',                                 NULL,                                '890123456', 'Ecocardiograma',        'Ecocardiógrafo Vivid'),
-  (CURRENT_DATE + 5,  'agendado',  '',                                 NULL,                                '345678901', 'Dermatoscopia',         'Dermatoscópio DermLite'),
-  (CURRENT_DATE + 9,  'agendado',  '',                                 NULL,                                '456789012', 'Radiografia',           'Raio-X Digital'),
+  (CURRENT_DATE, TIME '17:00', 'agendado',  '',                                 NULL,                                '234567890', 'TAC',                   'TAC Somatom'),
+  (CURRENT_DATE + 2, TIME '10:00', 'agendado',  '',                                 NULL,                                '890123456', 'Ecocardiograma',        'Ecocardiógrafo Vivid'),
+  (CURRENT_DATE + 5, TIME '11:30', 'agendado',  '',                                 NULL,                                '345678901', 'Dermatoscopia',         'Dermatoscópio DermLite'),
+  (CURRENT_DATE + 9, TIME '09:15', 'agendado',  '',                                 NULL,                                '456789012', 'Radiografia',           'Raio-X Digital'),
   -- cancelado (sem imagem)
-  (CURRENT_DATE - 12, 'cancelado', 'Cancelado pelo utente.',           NULL,                                '567890123', 'Ressonância Magnética', 'Ressonância Magnetom')
-) AS v(data, estado, obs, img, utente, tipo, equipamento)
+  (CURRENT_DATE - 12, TIME '14:00', 'cancelado', 'Cancelado pelo utente.',           NULL,                                '567890123', 'Ressonância Magnética', 'Ressonância Magnetom')
+) AS v(data, hora, estado, obs, img, utente, tipo, equipamento)
 JOIN clinica_tipoexame   t  ON t.nome  = v.tipo
 JOIN clinica_equipamento eq ON eq.nome = v.equipamento;
 

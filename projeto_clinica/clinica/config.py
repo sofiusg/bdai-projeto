@@ -212,6 +212,7 @@ ENTIDADES_CONFIG = {
                 ("Tipo", "tipo_exame.nome"),
                 ("Equipamento", "equipamento.nome"),
                 ("Data", "data"),
+                ("Hora", "hora"),
                 ("Estado", "get_estado_display"),
             ],
             "pesquisa": ["utente__nome", "utente__n_utente"],
@@ -224,13 +225,14 @@ ENTIDADES_CONFIG = {
         "detalhe": {
             "imagem_campo": "imagem",
             "badge_campo": "estado",
-            "titulo_fn": lambda obj: f"{obj.tipo_exame.nome} ({obj.data:%d/%m/%Y})",
+            "titulo_fn": lambda obj: f"{obj.tipo_exame.nome} ({obj.data:%d/%m/%Y} {obj.hora:%H:%M})",
             "campos": [
                 ("Utente", "utente.nome", "utente_detail", "utente"),
                 ("Nº utente", "utente.n_utente"),
                 ("Tipo de exame", "tipo_exame.nome", "tipoexame_detail", "tipo_exame"),
                 ("Equipamento", "equipamento", "equipamento_detail", "equipamento"),
                 ("Data", "data"),
+                ("Hora", "hora"),
                 ("Observações", "observacoes"),
             ],
         },

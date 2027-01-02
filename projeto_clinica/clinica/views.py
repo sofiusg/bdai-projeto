@@ -8,7 +8,7 @@ Views da aplicação, organizadas por zona:
 O acesso a cada zona é protegido por mixins (staff ou utente com sessão iniciada).
 """
 
-from datetime import date
+from datetime import date, time
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
@@ -53,11 +53,13 @@ class ResolverValorMixin:
 
     @staticmethod
     def formatar(valor):
-        """Vazio vira '—' e as datas ficam em dd/mm/aaaa."""
+        """Vazio vira '—', as datas ficam em dd/mm/aaaa e as horas em hh:mm."""
         if valor in (None, ""):
             return "—"
         if isinstance(valor, date):
             return valor.strftime("%d/%m/%Y")
+        if isinstance(valor, time):
+            return valor.strftime("%H:%M")
         return valor
 
 
@@ -105,8 +107,8 @@ class AreaStaffView(StaffRequiredMixin, TemplateView):
             "exames_hoje": exames.filter(data=hoje).count(),
             "agendados": agendados.count(),
             "total_sem_relatorio": sem_relatorio.count(),
-            "proximos": agendados.order_by("data")[:5],
-            "sem_relatorio": sem_relatorio.order_by("data")[:5],
+            "proximos": agendados.order_by("data", "hora")[:5],
+            "sem_relatorio": sem_relatorio.order_by("data", "hora")[:5],
             "contagens": [
                 (cfg["nome_plural"], cfg["model"].objects.count(), f"{prefixo}_list", cfg["icone"])
                 for prefixo, cfg in ENTIDADES_CONFIG.items()
@@ -268,8 +270,9 @@ class EntidadeDetailView(EntidadeConfigMixin, ResolverValorMixin, DetailView):
         imagem_campo = cfg.get("imagem_campo")
         imagem = getattr(obj, imagem_campo, None) if imagem_campo else None
 
+        # botão "Adicionar relatório": só em exames realizados que ainda não têm relatório
         criar_relatorio_url = None
-        if isinstance(obj, Exame) and not getattr(obj, "relatorio", None):
+        if isinstance(obj, Exame) and not getattr(obj, "relatorio", None) and obj.estado == "realizado":
             criar_relatorio_url = f"{reverse('relatorio_create')}?exame={obj.pk}"
 
         context.update({
@@ -451,13 +454,18 @@ class EspecialidadeDetalheView(DetailView):
 
 
 class EspecialidadeListView(ListView):
-    """Lista pública de especialidades."""
+    """Lista pública de especialidades, com pesquisa."""
     model = Especialidade
     template_name = "publico/especialidade_lista.html"
     context_object_name = "especialidades"
 
     def get_queryset(self):
-        return super().get_queryset().order_by("nome")
+        queryset = super().get_queryset().order_by("nome")
+        # pesquisa pela caixa de texto da página (?q=...), como nos serviços
+        q = self.request.GET.get("q", "").strip()
+        if q:
+            queryset = queryset.filter(Q(nome__icontains=q) | Q(descricao__icontains=q))
+        return queryset
 
 class RegistoView(FormView):
     """Criação de conta de utente; no fim, a pessoa fica logo autenticada."""
@@ -493,7 +501,7 @@ class ExamesDoUtenteMixin(UtenteRequiredMixin):
         return (
             Exame.objects.filter(utente=self.request.user.utente)
             .select_related("tipo_exame", "equipamento")
-            .order_by("-data")
+            .order_by("-data", "-hora")
         )
 
 
@@ -513,11 +521,20 @@ class MarcarExameView(UtenteRequiredMixin, CreateView):
     template_name = "pessoal/marcacao.html"
     success_url = reverse_lazy("area_pessoal")
 
+    def get_form_kwargs(self):
+        # o formulário precisa de saber quem está a marcar
+        kwargs = super().get_form_kwargs()
+        kwargs["utente"] = self.request.user.utente
+        return kwargs
+
     def form_valid(self, form):
         form.instance.utente = self.request.user.utente
         form.instance.equipamento = form.equipamento
         form.instance.estado = "agendado"
-        messages.success(self.request, "Marcação registada com sucesso.")
+        messages.success(
+            self.request,
+            f"Exame marcado para {form.instance.data:%d/%m/%Y} às {form.instance.hora:%H:%M}.",
+        )
         return super().form_valid(form)
 
     def get_initial(self):

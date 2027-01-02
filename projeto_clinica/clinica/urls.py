@@ -1,7 +1,6 @@
 """
 Rotas da aplicação, agrupadas por zona: 
 
-    - admin do Django, 
     - site público,
     - área pessoal do utente,
     - área de staff.
@@ -9,7 +8,6 @@ Rotas da aplicação, agrupadas por zona:
 As rotas das entidades são geradas em ciclo a partir de config.py, com os nomes <prefixo>_list, _create, _detail, _edit e _delete.
 """
 
-from django.contrib import admin
 from django.contrib.auth.views import LogoutView
 from django.urls import path, include
 
@@ -52,9 +50,6 @@ def _entidade_patterns():
 
 
 urlpatterns = [
-    # admin
-    path("admin/", admin.site.urls),
-
     # site público
     path("", views.InicioView.as_view(), name="inicio"),
     path("entrar/", views.EntrarView.as_view(), name="login"),

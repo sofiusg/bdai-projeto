@@ -6,13 +6,14 @@ Formulários da aplicação.
   - Formulários do site: login, registo de utente, marcação de exame e perfil do usuário.
 """
 
-from datetime import date
+from datetime import datetime, time, timedelta
 from django import forms
 from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.password_validation import validate_password
 from django.db import transaction
-from .models import Especialidade, Medico, Utente, Relatorio, TipoExame, Equipamento, Exame
+from django.utils import timezone
+from .models import Especialidade, Medico, Utente, Relatorio, TipoExame, Equipamento, Exame, so_algarismos
 
 class BootstrapFormMixin:
     """Aplica as classes do Bootstrap a todos os campos do formulário."""
@@ -185,7 +186,7 @@ class ExameForm(BootstrapFormMixin, forms.ModelForm):
     class Meta:
         model = Exame
         fields = [
-            'utente', 'tipo_exame', 'equipamento', 'data', 'estado',
+            'utente', 'tipo_exame', 'equipamento', 'data', 'hora', 'estado',
             'observacoes', 'imagem',
         ]
         labels = {
@@ -193,12 +194,14 @@ class ExameForm(BootstrapFormMixin, forms.ModelForm):
             'tipo_exame': 'Tipo de exame',
             'equipamento': 'Equipamento',
             'data': 'Data',
+            'hora': 'Hora',
             'estado': 'Estado',
             'observacoes': 'Observações',
             'imagem': 'Imagem',
         }
         widgets = {
             'data': forms.DateInput(attrs={'type': 'date'}, format="%Y-%m-%d"),
+            'hora': forms.TimeInput(attrs={'type': 'time'}, format="%H:%M"),
             'observacoes': forms.Textarea(attrs={'rows': 3}),
         }
 
@@ -221,6 +224,24 @@ class ExameForm(BootstrapFormMixin, forms.ModelForm):
                 'equipamento',
                 f'O equipamento "{equipamento}" não faz exames do tipo "{tipo}".',
             )
+            return cleaned_data
+
+        # o equipamento não pode ter dois exames ao mesmo tempo (os cancelados não contam).
+        # Na edição, só se verifica se mudou algo que mexe no horário: assim, acrescentar
+        # uma imagem ou observações a um exame antigo nunca é bloqueado.
+        data, hora = cleaned_data.get('data'), cleaned_data.get('hora')
+        estado = cleaned_data.get('estado')
+        utente = cleaned_data.get('utente')
+        campos_horario = {'data', 'hora', 'equipamento', 'tipo_exame', 'estado', 'utente'}
+        mudou_horario = self.instance.pk is None or campos_horario & set(self.changed_data)
+        if mudou_horario and tipo and equipamento and data and hora and estado != 'cancelado':
+            if not equipamento.esta_livre(data, hora, tipo.duracao(), ignorar_exame=self.instance):
+                self.add_error(
+                    'hora',
+                    f'O equipamento "{equipamento}" já tem um exame nesse horário.',
+                )
+            elif utente and not utente.esta_livre(data, hora, tipo.duracao(), ignorar_exame=self.instance):
+                self.add_error('hora', f'O utente {utente} já tem outro exame nesse horário.')
         return cleaned_data
 
 
@@ -230,44 +251,94 @@ class LoginForm(BootstrapFormMixin, AuthenticationForm):
         self.fields["username"].label = "Utilizador ou nº de utente"
 
 
+# Horário em que a clínica faz exames (usado nas marcações feitas pelo utente).
+HORA_ABERTURA = time(8, 0)
+HORA_FECHO = time(20, 0)
+
+
 class MarcacaoForm(BootstrapFormMixin, forms.ModelForm):
-    """O utente escolhe só o exame e o dia."""
+    """O utente escolhe o exame, o dia e a hora; o equipamento é escolhido pelo sistema."""
     class Meta:
         model = Exame
-        fields = ["tipo_exame", "data", "observacoes"]
+        fields = ["tipo_exame", "data", "hora", "observacoes"]
         labels = {
             'tipo_exame': 'Tipo de exame',
             'data': 'Data',
+            'hora': 'Hora',
             'observacoes': 'Observações'
         }
         widgets = {
             "data": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+            "hora": forms.TimeInput(attrs={"type": "time", "min": "08:00", "max": "20:00"}, format="%H:%M"),
             "observacoes": forms.Textarea(attrs={"rows": 3}),
         }
 
+    def __init__(self, *args, utente=None, **kwargs):
+        # o utente que está a marcar (vem da view), para ver se já tem outro exame à mesma hora
+        self.utente = utente
+        super().__init__(*args, **kwargs)
+
     def clean_data(self):
         data = self.cleaned_data["data"]
-        if data < date.today():
+        if data < timezone.localdate():
             raise forms.ValidationError("Escolha uma data a partir de hoje.")
         return data
 
     def clean(self):
         cleaned = super().clean()
         tipo = cleaned.get("tipo_exame")
-        if tipo:
-            self.equipamento = tipo.equipamentos.first()
-            if not self.equipamento:
-                raise forms.ValidationError("Não há equipamento disponível para este exame.")
+        data = cleaned.get("data")
+        hora = cleaned.get("hora")
+        if not (tipo and data and hora):
+            return cleaned
+
+        equipamentos = list(tipo.equipamentos.all())
+        if not equipamentos:
+            raise forms.ValidationError("De momento nenhum equipamento da clínica realiza este exame.")
+
+        # o exame tem de começar e acabar dentro do horário da clínica
+        duracao = tipo.duracao()
+        inicio = datetime.combine(data, hora)
+        fim = inicio + timedelta(minutes=duracao)
+        if hora < HORA_ABERTURA or fim > datetime.combine(data, HORA_FECHO):
+            self.add_error("hora", f"A clínica faz exames entre as {HORA_ABERTURA:%H:%M} e as "
+                                   f"{HORA_FECHO:%H:%M}. Este exame demora {duracao} minutos.")
+            return cleaned
+
+        # hoje, só a partir da hora atual
+        agora = timezone.localtime()
+        if data == agora.date() and hora <= agora.time():
+            self.add_error("hora", "Essa hora já passou. Escolha uma hora mais tarde.")
+            return cleaned
+
+        # o utente não pode ter dois exames ao mesmo tempo
+        if self.utente and not self.utente.esta_livre(data, hora, duracao):
+            self.add_error("hora", "Já tem outro exame marcado nesse horário.")
+            return cleaned
+
+        # escolher o primeiro equipamento que faça o exame e esteja livre nesse horário
+        self.equipamento = None
+        for equipamento in equipamentos:
+            if equipamento.esta_livre(data, hora, duracao):
+                self.equipamento = equipamento
+                break
+        if self.equipamento is None:
+            self.add_error("hora", "Esse horário já está ocupado. Escolha outra hora ou outro dia.")
         return cleaned
 
 
 class RegistoForm(BootstrapFormMixin, forms.Form):
     """
     Registo de utente pelo site público.
-    Se já existir um Utente sem conta com esse nº de utente, associa-lhe a nova conta.
+    Se já existir um Utente sem conta com esse nº de utente, associa-lhe a nova conta,
+    mas só se a data de nascimento coincidir com a que a clínica tem registada.
     """
     nome = forms.CharField(max_length=150)
-    n_utente = forms.IntegerField(label="Nº de utente", min_value=1)
+    n_utente = forms.CharField(label="Nº de utente", max_length=20, validators=[so_algarismos])
+    data_nascimento = forms.DateField(
+        label="Data de nascimento",
+        widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+    )
     email = forms.EmailField()
     password1 = forms.CharField(label="Palavra-passe", widget=forms.PasswordInput)
     password2 = forms.CharField(label="Repetir palavra-passe", widget=forms.PasswordInput)
@@ -280,6 +351,12 @@ class RegistoForm(BootstrapFormMixin, forms.Form):
         if get_user_model().objects.filter(username=str(num)).exists():
             raise forms.ValidationError("Já existe uma conta com este nº de utente.")
         return num
+
+    def clean_data_nascimento(self):
+        data = self.cleaned_data["data_nascimento"]
+        if data > timezone.localdate():
+            raise forms.ValidationError("A data de nascimento não pode ser no futuro.")
+        return data
 
     def clean(self):
         cleaned = super().clean()
@@ -296,14 +373,23 @@ class RegistoForm(BootstrapFormMixin, forms.Form):
 
         # associar a utente já existente pelo nº de utente
         num = cleaned.get("n_utente")
+        nascimento = cleaned.get("data_nascimento")
         self.utente_existente = None
         if num is not None:
             utente = Utente.objects.filter(n_utente=num).first()
             if utente:
                 if utente.user_id:
                     self.add_error("n_utente", "Este nº de utente já tem uma conta.")
-                else:
+                elif nascimento and utente.data_nascimento == nascimento:
                     self.utente_existente = utente
+                elif nascimento:
+                    # Só o nº de utente não chega: sem esta verificação, quem soubesse o número
+                    # de outra pessoa ficava com a conta dela e via os seus exames.
+                    # A mensagem não diz qual dos dados está errado, de propósito.
+                    raise forms.ValidationError(
+                        "Os dados não correspondem aos registados na clínica. "
+                        "Confirme o nº de utente e a data de nascimento ou contacte a receção."
+                    )
         return cleaned
 
     @transaction.atomic
@@ -326,6 +412,7 @@ class RegistoForm(BootstrapFormMixin, forms.Form):
             Utente.objects.create(
                 nome=d["nome"],
                 n_utente=num_str,
+                data_nascimento=d["data_nascimento"],
                 user=user,
             )
         return user
